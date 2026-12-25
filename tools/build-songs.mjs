@@ -124,7 +124,8 @@ const LICENSES = {
   'CC0-1.0': '[public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/)',
   'CC-BY-SA-4.0': '[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)',
 };
-const ours = credits.filter((c) => c.ours);
+const ours = credits.filter((c) => c.ours && !c.original);
+const originals = credits.filter((c) => c.original);
 const hymns = credits.filter((c) => !c.typesetter && !c.ours);
 const pieces = credits.filter((c) => c.typesetter);
 fs.writeFileSync(new URL('CREDITS.md', out), `# Where the starter songs come from
@@ -147,6 +148,10 @@ Arranged for this app from melodies published before 1930, and free for any use
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
 ${ours.map((c) => `- ${c.title} (${c.by})`).join('\n')}
+
+## Written for this app
+
+${originals.map((c) => `- ${c.title}`).join('\n')}
 
 ## Classical, marches and ragtime
 

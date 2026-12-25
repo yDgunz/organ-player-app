@@ -1,5 +1,6 @@
 % Fairground arrangements made for this app: old melodies, now in the public
 % domain in the United States, with an oom-pah accompaniment from the chords.
+% Number 15 is an original piece.
 % Each tune's number is matched to its song in songs.json.
 
 X:1
@@ -174,3 +175,54 @@ K:D
 F2A2A4 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"e2d2d4 :|
 |: "D"f2d2A2F2 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"d2e2f4 |
 "D"f2d2A2F2 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"e2d2d4 :|
+
+X:15
+T:Christmas at the Gunthers (original, 2026)
+M:4/4
+L:1/8
+Q:1/4=184
+K:C
+V:1
+[Q:1/4=184]"C"G2c2e2g2  | "F"a2f2 "C"g4  | "D7"d2^f2a2c'2  | "G7"b2g2f2d2  |
+"C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | g2eec2e2  | "A7"^c2eea2g2  | "D7"^f2a2d2^f2  | "G7"g4d2ef  |
+ "C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | "F"a2c'c'b2a2  | "C"g2e2c2e2  | "D7"d2^f2 "G7"g2B2  | "C"c4z4  |
+"C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | g2eec2e2  | "A7"^c2eea2g2  | "D7"^f2a2d2^f2  | "G7"g4d2ef  |
+ "C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | "F"a2c'c'b2a2  | "C"g2e2c2e2  | "D7"d2^f2 "G7"g2B2  | "C"c4z4  |
+"Am"A2c2e2a2  | "E7"^g2b2e4  | d2^G2B2d2  | "Am"c2BAe4  | "Dm"f2eda2f2  | "Am"e2dca2e2  | "B7"^d2^f2b2a2  | "E7"^g4e4  |
+ "Am"A2c2e2a2  | "E7"^g2b2e4  | "C7"g2e2_b2g2  | "F"a2gfc4  | "Dm"d2ffa2d2  | "C"e2ggc'2e2  | "D7"d2^f2a2c'2  | "G7"b2g2f2d2  |
+"C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | g2eec2e2  | "A7"^c2eea2g2  | "D7"^f2a2d2^f2  | "G7"g4d2ef  |
+ "C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | "F"a2c'c'b2a2  | "C"g2e2c2e2  | "D7"d2^f2 "G7"g2B2  | "C"c4z4  |
+[M:3/4][K:F][Q:1/4=176]"F"c6  | a6  | g4f2  | c6  | "Gm"d6  | b6  | "C7"a4g2  | e6  |
+ e4f2  | g4a2  | b4a2  | g6  | "F"a4^g2  | a4c'2  | a6-  | a4z2  |
+ "F"c6  | a6  | g4f2  | c6  | "D7"^f4d2  | c'4a2  | "Gm"b6-  | b4z2  |
+ b4a2  | g4d2  | "F"c'4a2  | f4c2  | "G7"=B4d2  | "C7"g4e2  | "F"f6-  | f6  |
+"F"c6  | a6  | g4f2  | c6  | "Gm"d6  | b6  | "C7"a4g2  | e6  |
+ e4f2  | g4a2  | b4a2  | g6  | "F"a4^g2  | a4c'2  | a6-  | a4z2  |
+ "F"c6  | a6  | g4f2  | c6  | "D7"^f4d2  | c'4a2  | "Gm"b6-  | b4z2  |
+ b4a2  | g4d2  | "F"c'4a2  | f4c2  | "G7"=B4d2  | "C7"g4e2  | "F"f6-  | f6  |
+[M:4/4][K:C][Q:1/4=184]"C"g2gge2c2  | "G7"f2ffd2B2  | "C"g2gge2c2  | "G7"d2ef^f2g2  |
+[Q:1/4=200]"C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | g2eec2e2  | "A7"^c2eea2g2  | "D7"^f2a2d2^f2  | "G7"g4d2ef  |
+ "C"e2gga2g2  | e2c2c4  | "F"f2aac'2a2  | "C"g6ef  | "F"a2c'c'b2a2  | "C"g2e2c2e2  | "D7"d2^f2 "G7"g2B2  | "C"c4z4  |
+"F"a2c'c'b2a2  | "C"g2e2 "A7"a2g2  | "D7"^f2a2d2^f2  | "G7"g2bbd2f2  | "C"e2ggc'2g2  | "F"a2c'2 "Fm"_a2c'2  | "C"g2e2 "G7"b2g2  | "C"c'2g2c'2z2  |
+V:2
+=E2=G2=c2=e2  | =f2=c2=e4  | =A2=d2^f2=a2  | =g2=d2=d2=B2  |
+z8  | z8  | z8  | z8  | z8  | z8  | z8  | z8  |
+ z8  | z8  | z8  | z8  | z8  | z8  | z8  | z8  |
+=c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =e2=c1=c1=G2=c2  | =A2^c1^c1=e2=e2  | =d2^f2=A2=d2  | =d4=B2=B1=d1  |
+ =c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =f2=a1=a1=f2=f2  | =e2=c2=G2=c2  | =A2=d2=d2=G2  | =G4z4  |
+=E2=A2=c2=e2  | =e2_a2=B4  | =B2=E2_A2=B2  | =A2=E1=E1=c4  | =d2=A1=A1=f2=d2  | =c2=A1=A1=e2=c2  | =B2_e2^f2^f2  | =e4=B4  |
+ =E2=A2=c2=e2  | =e2_a2=B4  | =e2=c2=g2=e2  | =f2=c1=c1=A4  | =A2=d1=d1=f2=A2  | =c2=e1=e1=g2=c2  | =A2=d2^f2=a2  | =g2=d2=d2=B2  |
+=c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =e2=c1=c1=G2=c2  | =A2^c1^c1=e2=e2  | =d2^f2=A2=d2  | =d4=B2=B1=d1  |
+ =c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =f2=a1=a1=f2=f2  | =e2=c2=G2=c2  | =A2=d2=d2=G2  | =G4z4  |
+[M:3/4][K:F]z6  | z6  | z6  | z6  | z6  | z6  | z6  | z6  |
+ z6  | z6  | z6  | z6  | z6  | z6  | z6  | z6  |
+ z6  | z6  | z6  | z6  | z6  | z6  | z6  | z6  |
+ z6  | z6  | z6  | z6  | z6  | z6  | z6  | z6  |
+=C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =D=G_B=G_B=G  | =D=G_B=G_B=G  | =C=E=G=E=G=E  | =C=E=G=E=G=E  |
+ =C=E=G=E=G=E  | =C=E=G=E=G=E  | =C=E=G=E=G=E  | =C=E=G=E=G=E  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  |
+ =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =C=D^F=D^F=D  | =C=D^F=D^F=D  | =D=G_B=G_B=G  | =D=G_B=G_B=G  |
+ =D=G_B=G_B=G  | =D=G_B=G_B=G  | =C=F=A=F=A=F  | =C=F=A=F=A=F  | =D=F=G=F=G=F  | =C=E=G=E=G=E  | =C=F=A=F=A=F  | =C=F=A=F=A=F  |
+[M:4/4][K:C]z8  | z8  | z8  | z8  |
+=c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =e2=c1=c1=G2=c2  | =A2^c1^c1=e2=e2  | =d2^f2=A2=d2  | =d4=B2=B1=d1  |
+ =c2=e1=e1=e2=e2  | =c2=G2=G4  | =c2=f1=f1=a2=f2  | =e6=c1=c1  | =f2=a1=a1=f2=f2  | =e2=c2=G2=c2  | =A2=d2=d2=G2  | =G4z4  |
+=f2=a1=a1=f2=f2  | =e2=c2=e2=e2  | =d2^f2=A2=d2  | =d2=g1=g1=B2=d2  | =c2=e1=e1=g2=e2  | =f2=a2=f2_a2  | =e2=c2=g2=d2  | =g2=e2=g2z2  |

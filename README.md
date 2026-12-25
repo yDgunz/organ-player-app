@@ -24,7 +24,7 @@ With no organ plugged in, songs play through the computer's speaker.
 
 ## Starter songs
 
-99 calliope tunes, hymns, carols and classical pieces come with the app. They
+100 calliope tunes, hymns, carols and classical pieces come with the app. They
 contain only notes, and each is rearranged as it loads to fit the organ's 49
 pipes. See [songs/CREDITS.md](songs/CREDITS.md)
 for sources and terms. To add or change them, edit `tools/songs.json` and follow
