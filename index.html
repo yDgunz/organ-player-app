@@ -5,57 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Organ Player</title>
   <meta name="description" content="Plays MIDI files on a pipe organ.">
-  <meta name="theme-color" content="#3a241b">
+  <meta name="theme-color" content="#2b170e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
+  <link rel="preload" href="fonts/libre-caslon-text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <button id="status" class="status" type="button"><span class="lamp"></span><span id="statusText">Looking for the organ…</span></button>
-    <div class="tools">
-      <button id="keyboard" class="button" type="button">Keyboard</button>
-      <button id="help" class="button" type="button">Help</button>
-      <button id="add" class="button" type="button">Add music</button>
-    </div>
-    <input id="files" type="file" multiple hidden>
-  </header>
+  <nav class="jamb" aria-label="Which songs to show"><div id="groups"></div></nav>
 
-  <nav>
-    <div id="groups" role="group" aria-label="Which songs to show"></div>
-    <input id="search" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off">
-  </nav>
+  <div id="pipes" aria-hidden="true"></div>
 
   <main>
-    <div id="songs"></div>
-    <p id="noMatch" hidden></p>
+    <div class="deskbar">
+      <h2 id="viewTitle"></h2>
+      <div id="viewActions"></div>
+      <label class="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input id="search" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off">
+      </label>
+    </div>
+    <div id="page">
+      <div id="songs"></div>
+      <p id="noMatch" hidden></p>
+    </div>
   </main>
 
+  <div class="jamb tools">
+    <button id="status" class="plate" type="button"><span class="lamp"></span><span id="statusText">Looking for the organ…</span></button>
+    <button id="keyboard" class="tablet" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M8.7 19v-5M15.3 19v-5"/><path class="solid" d="M7 5h3.4v9H7zM13.6 5H17v9h-3.4z"/></svg>
+      Keyboard</button>
+    <button id="add" class="tablet" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v7"/><ellipse class="solid" cx="6.3" cy="18" rx="3.2" ry="2.5"/><path d="M18 13v8M14 17h8"/></svg>
+      Add music</button>
+    <button id="help" class="tablet" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1-1.5 2.2"/><circle class="solid" cx="12" cy="17.3" r=".7"/></svg>
+      Help</button>
+    <input id="files" type="file" multiple hidden>
+  </div>
+
   <footer>
-    <div class="now">
-      <div class="name">
-        <h1 id="title">Pick a song</h1>
-        <p id="by"></p>
-      </div>
-      <div id="pipes" aria-hidden="true"></div>
-    </div>
     <div class="seek">
       <span id="elapsed">0:00</span>
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Place in the song" disabled>
       <span id="total">0:00</span>
     </div>
     <div class="console">
-      <div class="speed" role="group" aria-label="Speed">
-        <button id="slower" type="button">Slower</button>
-        <output id="speed">100%</output>
-        <button id="faster" type="button">Faster</button>
+      <div class="plate now">
+        <h1 id="title">Pick a song</h1>
+        <p id="by"></p>
       </div>
       <div class="knobs">
-        <button id="play" class="knob big" type="button" disabled>Play</button>
-        <button id="stop" class="knob" type="button" disabled>Stop</button>
-        <button id="next" class="knob" type="button">Next</button>
+        <button id="stop" class="piston" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 6h12v12H6z"/></svg><span>Stop</span></button>
+        <button id="play" class="piston big" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" id="playIcon" d="M7 4.5v15L20 12z"/></svg><span id="playText">Play</span></button>
+        <button id="next" class="piston" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M5 5.5v13L15 12zM16 5.5h3v13h-3z"/></svg><span>Next</span></button>
       </div>
-      <label class="keep"><input id="keepGoing" type="checkbox"> Keep playing the next song</label>
+      <div class="options">
+        <div class="speed" role="group" aria-label="Speed">
+          <button id="slower" type="button">Slower</button>
+          <output id="speed">100%</output>
+          <button id="faster" type="button">Faster</button>
+        </div>
+        <label class="keep"><input id="keepGoing" type="checkbox"> Keep playing the next song</label>
+      </div>
     </div>
   </footer>
 
@@ -138,7 +151,7 @@
       <summary>How do I play a song?</summary>
       <ol>
         <li>Turn on the organ.</li>
-        <li>Look at the top left of this window. It should say <b>Organ connected</b> with a green light.</li>
+        <li>Look at the brass plate at the top right. It should say <b>Organ connected</b> with a green light.</li>
         <li>Click the name of a song. It starts playing right away.</li>
       </ol>
       <p>Press <b>Pause</b> to take a break and <b>Play</b> to carry on. Press <b>Stop</b> to finish.</p>
@@ -150,7 +163,7 @@
       <ol>
         <li>Is the organ switched on, and is the blower running?</li>
         <li>Is the cable from the organ plugged into this computer? Unplug it, count to five, and plug it back in.</li>
-        <li>Does the top left of this window say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
+        <li>Does the brass plate at the top right say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
         <li>Press the button below. You should hear five notes going up.</li>
         <li>Still nothing? Close this app, open it again, and try once more.</li>
       </ol>
@@ -159,7 +172,7 @@
 
     <details>
       <summary>The music comes out of the computer, not the organ</summary>
-      <p>That happens when the app can’t find the organ. Turn the organ on and plug in its cable. The light at the top left turns green when it’s found. Then press <b>Play</b>.</p>
+      <p>That happens when the app can’t find the organ. Turn the organ on and plug in its cable. The light at the top right turns green when it’s found. Then press <b>Play</b>.</p>
     </details>
 
     <details>
@@ -180,7 +193,7 @@
     <details>
       <summary>How do I test one pipe?</summary>
       <ol>
-        <li>Press <b>Keyboard</b> at the top right.</li>
+        <li>Press <b>Keyboard</b> on the right.</li>
         <li>Hold down any key on the screen. Its name and pipe number appear above the keys.</li>
         <li>To keep a note sounding while you walk over to the organ, tick <b>Keep notes on until I press them again</b>.</li>
         <li>Press <b>Stop all notes</b> when you’re done.</li>
@@ -190,7 +203,7 @@
     <details>
       <summary>How do I play chords?</summary>
       <ol>
-        <li>Press <b>Keyboard</b> at the top right.</li>
+        <li>Press <b>Keyboard</b> on the right.</li>
         <li>Above the keys, choose <b>Major chord</b>, <b>Minor chord</b> or <b>Seventh chord</b>.</li>
         <li>Hold down any key. The whole chord plays, and its keys light up.</li>
       </ol>
@@ -200,7 +213,7 @@
     <details>
       <summary>How do I add my own songs?</summary>
       <ol>
-        <li>Press <b>Add music</b> at the top right.</li>
+        <li>Press <b>Add music</b> on the right.</li>
         <li>Find the folder with your songs. If they’re on a USB stick, plug it in and look for its name on the left.</li>
         <li>Click a song. To pick all of them, click one and then press <kbd>Ctrl</kbd> and <kbd>A</kbd> together.</li>
         <li>Press <b>Open</b>. They’ll appear under <b>My songs</b>.</li>
@@ -211,7 +224,7 @@
 
     <details>
       <summary>How do I find a song I played before?</summary>
-      <p>Press <b>Recent</b> above the list. The last songs you played are there, with the latest at the top.</p>
+      <p>Press the <b>Recent</b> knob on the left. The last songs you played are there, with the latest at the top.</p>
     </details>
 
     <details>
@@ -219,19 +232,19 @@
       <ol>
         <li>Find a song you like and press the <b>+</b> beside it.</li>
         <li>The first time, press <b>Make it</b> to start a playlist called Favorites. After that, just tick its box.</li>
-        <li>To hear it, press <b>Playlists</b> above the list, click the playlist, then press <b>Play all</b>.</li>
+        <li>To hear it, press the <b>Playlists</b> knob on the left, click the playlist, then press <b>Play all</b>.</li>
       </ol>
       <p>To put the songs in a different order or take one off, open the playlist and press <b>Change</b>. Press <b>Done</b> when you’re finished.</p>
     </details>
 
     <details>
       <summary>Can I make a song slower or faster?</summary>
-      <p>Yes. Click the song, then press <b>Slower</b> or <b>Faster</b> at the bottom left. The app remembers your choice for that song. The normal speed is 100%.</p>
+      <p>Yes. Click the song, then press <b>Slower</b> or <b>Faster</b> at the bottom right. The app remembers your choice for that song. The normal speed is 100%.</p>
     </details>
 
     <details>
       <summary>Can it play one song after another?</summary>
-      <p>Yes. Tick <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Calliope</b>, <b>Hymns</b> or another button above the list first.</p>
+      <p>Yes. Turn on <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Calliope</b>, <b>Hymns</b> or another round knob on the left first.</p>
     </details>
 
     <details>
@@ -239,6 +252,11 @@
       <p>Click the song, then press <b>Remove</b> beside its name. If you change your mind, press <b>Undo</b>.</p>
       <p>This button brings back any songs that came with the app:</p>
       <button class="button" type="button" data-do="restore">Bring back the starter songs</button>
+    </details>
+
+    <details>
+      <summary>Everything looks too big or too small</summary>
+      <p>Hold down <kbd>Ctrl</kbd> and press <kbd>0</kbd>. The app then fits itself to the window. For bigger writing, hold <kbd>Ctrl</kbd> and press <kbd>+</kbd>.</p>
     </details>
 
     <details>

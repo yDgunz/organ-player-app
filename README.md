@@ -15,7 +15,7 @@ Open it at **https://ydgunz.github.io/organ-player-app/**
 3. Plug in the organ's USB MIDI cable. Press **Connect to the organ**, then
    **Connect** again in the window, and choose **Allow**.
 4. Press **Play test notes** to check the organ answers.
-5. Click the organ status at top left, open **Set up this organ**, and use
+5. Click the brass plate at top right, open **Set up this organ**, and use
    **Try it** to find the organ's channel and its lowest pipe. It starts out set
    for 49 pipes from C2 to C6 on channel 1.
 6. Press **Add music** and select all of his own `.mid` files.
@@ -44,10 +44,10 @@ organ setup.
 - Speed is remembered for each song.
 - **Recent** lists the last 50 songs played, and **Playlists** holds his own lists.
   Press **+** beside a song to put it in one.
-- **Help**, at the top right, answers the common questions in plain language.
-- **Keyboard**, at the top right, sounds single pipes, chords, or all 49 pipes
+- **Help**, on the right, answers the common questions in plain language.
+- **Keyboard**, on the right, sounds single pipes, chords, or all 49 pipes
   in turn.
-- If a pipe won't stop: click the organ status at top left, then
+- If a pipe won't stop: click the brass plate at top right, then
   **Silence a stuck note**.
 - Songs are stored on the computer, inside the app. Keep the original files as
   a backup: clearing Chrome's data for the site erases the app's copies.

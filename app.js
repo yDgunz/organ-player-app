@@ -370,7 +370,7 @@ function show(next) {
   // A search carries over from one kind of music to another, but not into lists.
   if (!['all', 'group'].includes(next.kind)) $('search').value = '';
   render();
-  document.querySelector('main').scrollTop = 0;
+  $('page').scrollTop = 0;
 }
 
 const make = (tag, className, text) => {
@@ -391,58 +391,73 @@ function makeButton(className, text, key, onclick) {
 
 const songCount = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`;
 
-function renderTabs() {
-  const present = GROUPS.filter((g) => songs.some((s) => s.group === g));
-  if (view.kind === 'group' && !present.includes(view.group)) view = ALL;
+// The stop knobs that choose what the list shows.
+function renderKnobs() {
   if (view.kind === 'playlist' && !playlist(view.id)) view = { kind: 'playlists' };
-  const tab = (text, pressed, open) => {
-    const button = makeButton('', text, `tab ${text}`, open);
+  const knob = (text, count, pressed, open) => {
+    const button = makeButton('knob', '', `knob ${text}`, open);
+    const face = make('span', 'face', '');
+    face.append(make('span', 'word', text), make('span', 'count', count));
+    button.append(face);
+    button.setAttribute('aria-label', `${text}, ${count}`);
     button.setAttribute('aria-pressed', pressed);
     return button;
   };
+  const recent = named(recentNames());
   $('groups').replaceChildren(
-    tab('All', view.kind === 'all', () => show(ALL)),
+    knob('All', songs.length, view.kind === 'all', () => show(ALL)),
     // The order is taken as it stands now, so songs don't jump about as they're
     // played and Next works its way down.
-    tab('Recent', view.kind === 'recent', () => show({ kind: 'recent', names: recentNames() })),
-    tab('Playlists', view.kind.startsWith('playlist'), () => show({ kind: 'playlists' })),
-    ...present.map((g) => tab(g, view.group === g, () => show({ kind: 'group', group: g }))),
+    knob('Recent', recent.length, view.kind === 'recent', () => show({ kind: 'recent', names: recentNames() })),
+    knob('Playlists', playlists().length, view.kind.startsWith('playlist'), () => show({ kind: 'playlists' })),
+    ...GROUPS.map((g) => knob(g, songs.filter((s) => s.group === g).length, view.group === g,
+      () => show({ kind: 'group', group: g }))),
   );
 }
 
 function renderSongs() {
-  renderTabs();
+  renderKnobs();
   const shown = shownSongs();
   const list = (rows) => {
     const ul = document.createElement('ul');
     ul.append(...rows);
     return rows.length ? [ul] : [];
   };
-  let empty = '';
+  let title = { all: 'All songs', recent: 'Recently played', group: view.group }[view.kind];
+  let actions = [];
   let content;
   if (view.kind === 'playlists') {
-    const all = playlists();
-    if (!all.length) empty = 'You don’t have any playlists yet. Press New playlist to make one.';
-    content = [playlistsBar(), ...list(all.map(playlistRow))];
+    title = 'Playlists';
+    actions = [newPlaylistButton()];
+    content = list(playlists().map(playlistRow));
   } else if (view.kind === 'all') {
     content = GROUPS.flatMap((g) => {
       const rows = shown.filter((s) => s.group === g).map(songRow);
-      return rows.length ? [make('h2', '', g), ...list(rows)] : [];
+      return rows.length ? [make('h3', '', g), ...list(rows)] : [];
     });
   } else {
     content = list(shown.map(songRow));
-    if (view.kind === 'playlist') content.unshift(playlistBar());
+    if (view.kind === 'playlist') {
+      title = playlist(view.id).title;
+      actions = playlistActions();
+    }
   }
-  if (view.kind !== 'playlists' && !shown.length) {
-    empty = songsIn(view).length || view.kind === 'all'
-      ? 'No songs match. Clear the “Find a song” box to see them all.'
-      : view.kind === 'recent'
-        ? 'Songs you play will show up here, with the latest at the top.'
-        : 'This playlist is empty. Find a song you like and press the + beside it.';
-  }
-  $('noMatch').textContent = empty;
-  $('noMatch').hidden = !empty;
+  $('viewTitle').textContent = title;
+  $('viewActions').replaceChildren(...actions);
+  $('search').parentElement.hidden = editing; // leaves room for the playlist's name
+  $('noMatch').textContent = content.length ? '' : whyEmpty();
+  $('noMatch').hidden = content.length > 0;
   $('songs').replaceChildren(...content);
+}
+
+function whyEmpty() {
+  if (view.kind === 'playlists') return 'You don’t have any playlists yet. Press New playlist to make one.';
+  if (view.kind === 'all' || songsIn(view).length) return 'No songs match. Clear the “Find a song” box to see them all.';
+  if (view.kind === 'recent') return 'Songs you play will show up here, with the latest at the top.';
+  if (view.kind === 'playlist') return 'This playlist is empty. Find a song you like and press the + beside it.';
+  return view.group === MINE
+    ? 'Your own songs will show up here. Press Add music to bring them in.'
+    : 'There are no songs here. Help can bring back the ones that came with the app.';
 }
 
 function songRow(song, i, all) {
@@ -485,15 +500,9 @@ function songRow(song, i, all) {
 
 // ---- Playlists ----
 
-function bar(title, ...buttons) {
-  const div = make('div', 'bar', '');
-  div.append(make('h2', '', title), ...buttons);
-  return div;
-}
-
-const playlistsBar = () => bar('Playlists', makeButton('button', 'New playlist', 'new', () =>
+const newPlaylistButton = () => makeButton('button', 'New playlist', 'new', () =>
   askName('New playlist', playlists().length ? '' : 'Favorites', (title) =>
-    show({ kind: 'playlist', id: createPlaylist(title).id }))));
+    show({ kind: 'playlist', id: createPlaylist(title).id })));
 
 function playlistRow(p) {
   const members = named(p.songs);
@@ -504,26 +513,27 @@ function playlistRow(p) {
   return li;
 }
 
-function playlistBar() {
+function playlistActions() {
   const p = playlist(view.id);
   const first = songsIn(view)[0];
   const edit = makeButton('button', editing ? 'Done' : 'Change', 'edit', () => { editing = !editing; $('search').value = ''; render(); });
   if (editing) {
-    return bar(p.title,
+    return [
       makeButton('button', 'Rename', 'rename', () => askName('Rename playlist', p.title, (title) => { renamePlaylist(p.id, title); render(); })),
       makeButton('button', 'Delete playlist', 'delete', () => {
         const undo = deletePlaylist(p.id);
         show({ kind: 'playlists' });
         toast(`Deleted “${p.title}”.`, 10000, () => { undo(); render(); });
       }),
-      edit);
+      edit,
+    ];
   }
   const playAll = makeButton('button primary', 'Play all', 'all', () => {
     setKeepGoing(true);
     playSong(first);
   });
   playAll.disabled = !first;
-  return bar(p.title, playAll, edit);
+  return [playAll, edit];
 }
 
 // Asks for a playlist's name, then hands it to `use`.
@@ -579,6 +589,7 @@ function renderPosition() {
   const duration = player.song?.duration || 0;
   const speed = current?.speed || 1;
   if (!dragging) $('seek').value = duration ? (player.position / duration) * 1000 : 0;
+  $('seek').style.setProperty('--done', `${$('seek').value / 10}%`);
   $('elapsed').textContent = clock((($('seek').value / 1000) * duration) / speed);
   $('total').textContent = clock(duration / speed);
   pipes.show([...[...player.sounding.values()].map(([, note]) => note), ...keyboard.down]);
@@ -586,9 +597,11 @@ function renderPosition() {
 
 function render() {
   $('title').textContent = current ? (nextTimer ? `Up next: ${current.title}` : current.title) : 'Pick a song';
-  $('by').textContent = current ? current.by || '' : 'Click any song in the list to hear it.';
+  $('by').textContent = current ? current.by || '' : 'Click any song to hear it.';
   document.body.classList.toggle('playing', player.playing);
-  $('play').textContent = player.playing || nextTimer ? 'Pause' : 'Play';
+  const pausable = player.playing || !!nextTimer;
+  $('playText').textContent = pausable ? 'Pause' : 'Play';
+  $('playIcon').setAttribute('d', pausable ? 'M6 5h4.2v14H6zM13.8 5H18v14h-4.2z' : 'M7 4.5v15L20 12z');
   for (const id of ['play', 'stop', 'seek', 'slower', 'faster']) $(id).disabled = !current;
   $('next').disabled = !following();
   $('speed').textContent = `${Math.round((current?.speed || 1) * 100)}%`;
