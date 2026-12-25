@@ -1,4 +1,6 @@
 import { parseMidi, NotMidiError } from './midi.js';
+import { Recorder } from './recorder.js';
+import { makeBackup, readBackup, restoreLists } from './backup.js';
 import { Player } from './player.js';
 import { Organ } from './organ.js';
 import { Pipes } from './pipes.js';
@@ -34,6 +36,10 @@ const setup = {
   channel: 0, low: 36, fitMine: false,
   ...JSON.parse(localStorage.getItem('organ-setup') || '{}'),
 };
+// Pipes that need attention, counted from 0 at the lowest: { 24: 'silent', 30: 'tune' }
+const pipeNotes = JSON.parse(localStorage.getItem('pipe-notes') || '{}');
+const silentPipes = () => Object.keys(pipeNotes).filter((i) => pipeNotes[i] === 'silent').map((i) => setup.low + Number(i));
+const fit = (song) => fitToOrgan(song, { ...setup, silent: silentPipes() });
 let nextTimer = null;
 let dragging = false;
 let wakeLock = null;
@@ -56,20 +62,23 @@ const CHORDS = {
   seventh: ['seventh', [0, 4, 7, 10]],
 };
 const chordChoice = () => CHORDS[document.querySelector('input[name=chord]:checked').value];
+const recorder = new Recorder();
+let lastPipe = null; // the note last played by itself
+const sendKey = (data) => {
+  organ.send(data, performance.now());
+  recorder.hear(data);
+  renderPosition();
+};
 const keyboard = new Keyboard($('keys'), {
-  onPress: (note) => {
-    organ.send([0x90 | setup.channel, note, 100], performance.now());
-    renderPosition();
-  },
-  onRelease: (note) => {
-    organ.send([0x80 | setup.channel, note, 0], performance.now());
-    renderPosition();
-  },
+  onPress: (note) => sendKey([0x90 | setup.channel, note, 100]),
+  onRelease: (note) => sendKey([0x80 | setup.channel, note, 0]),
   onPlay: (root, notes) => {
     const [name] = chordChoice();
     $('keyName').textContent = notes.length > 1
       ? `${NAMES[root % 12]} ${name}: ${notes.map(noteName).join(', ')}`
       : `${noteName(root)}, pipe ${root - setup.low + 1} of ${PIPES}`;
+    lastPipe = notes.length > 1 ? null : root;
+    renderPipeNotes();
   },
   latched: () => $('latch').checked,
   chord: () => chordChoice()[1],
@@ -90,7 +99,7 @@ async function select(song) {
   try {
     const parsed = parseMidi(await songData(song));
     if (pick !== latestPick) return false;
-    player.load(song.starter || setup.fitMine ? fitToOrgan(parsed, setup) : parsed);
+    player.load(song.starter || song.fit || setup.fitMine ? fit(parsed) : parsed);
   } catch (e) {
     console.error(e);
     toast(`“${song.title}” couldn’t be opened.`);
@@ -107,6 +116,10 @@ async function playSong(song, from = view) {
   if (!organ.port) organ.speaker.wake(); // must happen during the click itself
   if (await select(song)) play();
   render();
+  showCurrent();
+}
+
+function showCurrent() {
   $('songs').querySelector('.current')?.scrollIntoView({ block: 'nearest' });
 }
 
@@ -224,6 +237,7 @@ function silenceStuckNote() {
 
 function openOrganDialog(matching = false) {
   renderOrgan();
+  renderPipeList();
   $('match').open = matching;
   $('organDialog').showModal();
   if (matching) $('match').scrollIntoView();
@@ -253,6 +267,92 @@ function buildSetup() {
 function buildPipes() {
   pipes.build(setup.low, PIPES);
   keyboard.build(setup.low, PIPES);
+  lastPipe = null;
+  renderPipeNotes();
+}
+
+// ---- Pipes that need attention ----
+
+const PIPE_WORDS = { silent: 'silent', tune: 'out of tune' };
+
+function renderPipeNotes() {
+  for (const [note, key] of keyboard.keys) {
+    const wrong = pipeNotes[note - setup.low];
+    key.classList.toggle('silent', wrong === 'silent');
+    key.classList.toggle('tune', wrong === 'tune');
+    key.setAttribute('aria-label', `${noteName(note)}, pipe ${note - setup.low + 1}${wrong ? `, ${PIPE_WORDS[wrong]}` : ''}`);
+  }
+  $('pipeNote').hidden = lastPipe === null || recorder.on;
+  if (lastPipe === null) return;
+  const now = pipeNotes[lastPipe - setup.low] || '';
+  $('pipeNoteName').textContent = `Pipe ${lastPipe - setup.low + 1}, ${noteName(lastPipe)}, is`;
+  for (const button of document.querySelectorAll('[data-pipe]')) button.setAttribute('aria-pressed', button.dataset.pipe === now);
+}
+
+function markPipe(state) {
+  stopSweep(); // so that it's clear which pipe is meant
+  keyboard.releaseAll();
+  const pipe = lastPipe - setup.low;
+  if (state) pipeNotes[pipe] = state;
+  else delete pipeNotes[pipe];
+  localStorage.setItem('pipe-notes', JSON.stringify(pipeNotes));
+  renderPipeNotes();
+}
+
+const pipeList = () => Object.entries(pipeNotes)
+  .map(([pipe, wrong]) => `Pipe ${Number(pipe) + 1} (${noteName(setup.low + Number(pipe))}): ${PIPE_WORDS[wrong]}`);
+
+function renderPipeList() {
+  const lines = pipeList();
+  $('pipeList').hidden = !lines.length;
+  $('pipeListItems').replaceChildren(...lines.map((line) => make('li', '', line)));
+  $('copyPipes').textContent = 'Copy this list';
+}
+
+// ---- Recording ----
+
+function startRecording() {
+  stopSweep();
+  keyboard.releaseAll();
+  recorder.start();
+  $('keyName').textContent = 'Recording. Start whenever you’re ready.';
+  renderRecording();
+}
+
+function renderRecording() {
+  $('record').lastChild.textContent = recorder.on ? 'Finish recording' : 'Record';
+  $('record').classList.toggle('on', recorder.on);
+  $('sweep').disabled = recorder.on;
+  renderPipeNotes();
+}
+
+async function finishRecording() {
+  if (!recorder.on) return;
+  keyboard.releaseAll(); // while it's still listening
+  const data = recorder.finish();
+  renderRecording();
+  if (!data) {
+    $('keyName').textContent = 'Nothing was played, so nothing was saved.';
+    return;
+  }
+  const taken = new Set(songs.map((s) => s.title));
+  let n = 1;
+  while (taken.has(`Recording ${n}`)) n++;
+  const song = {
+    name: `recording ${crypto.randomUUID()}`, title: `Recording ${n}`, by: '', group: MINE,
+    data, duration: parseMidi(data).duration, speed: 1, fit: true,
+  };
+  await saveSong(song);
+  navigator.storage?.persist?.();
+  songs.push(song);
+  sortSongs();
+  $('keyboardDialog').close();
+  $('search').value = '';
+  show({ kind: 'group', group: MINE });
+  source = view;
+  if (await select(song)) render();
+  showCurrent();
+  openDetails(song, 'Your recording is saved');
 }
 
 function openKeyboard() {
@@ -283,12 +383,16 @@ async function addFiles(files) {
   let added = 0;
   let last = null;
   const refused = [];
+  if (files.length === 1 && /\.json$/i.test(files[0].name)) {
+    await restoreBackup(files[0]);
+    return null;
+  }
   for (const file of files) {
     try {
       const data = await file.arrayBuffer();
       const { duration } = parseMidi(data);
       const old = songs.find((s) => !s.starter && s.name === file.name);
-      const song = { name: file.name, title: titleFrom(file.name), group: MINE, data, duration, speed: old?.speed || 1 };
+      const song = { name: file.name, title: old?.title || titleFrom(file.name), by: old?.by || '', group: MINE, data, duration, speed: old?.speed || 1 };
       await saveSong(song);
       if (old) Object.assign(old, song);
       else songs.push(song);
@@ -316,6 +420,63 @@ async function addFiles(files) {
 const sortSongs = () =>
   songs.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group)
     || a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }));
+
+// Hands a file to the browser, which puts it in the Downloads folder.
+function download(name, data, type) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([data], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+// The name and so on of a song he added or recorded.
+function openDetails(song, heading = 'Change this song') {
+  $('detailsTitle').textContent = heading;
+  $('songTitle').value = song.title;
+  $('songBy').value = song.by || '';
+  $('detailsForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const title = $('songTitle').value.trim();
+    if (!title) return $('songTitle').focus();
+    Object.assign(song, { title, by: $('songBy').value.trim() });
+    $('detailsDialog').close();
+    await saveSong(song);
+    sortSongs();
+    render();
+    showCurrent();
+  };
+  $('copySong').onclick = () => {
+    const title = $('songTitle').value.trim() || song.title;
+    download(`${title.replace(/[\\/:*?"<>|]/g, ' ')}.mid`, song.data, 'audio/midi');
+    $('detailsDialog').close();
+    toast('Saved a copy in the Downloads folder.');
+  };
+  $('removeSong').onclick = () => { $('detailsDialog').close(); remove(song); };
+  $('detailsDialog').showModal();
+  $('songTitle').select();
+}
+
+function backUp() {
+  const mine = songs.filter((s) => !s.starter);
+  download(`Organ Player backup ${new Date().toLocaleDateString('en-CA')}.json`, makeBackup(mine, localStorage), 'application/json');
+  $('helpDialog').close();
+  toast('Saved the backup in the Downloads folder. Copy it to a USB stick or Google Drive to keep it safe.', 12000);
+}
+
+async function restoreBackup(file) {
+  const backup = readBackup(await file.text());
+  if (!backup) return toast(`“${file.name}” isn’t a backup from this app.`);
+  stop();
+  const missing = backup.songs.filter((s) => !songs.some((o) => o.name === s.name));
+  for (const song of missing) await saveSong(song);
+  const lists = restoreLists(backup, localStorage);
+  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  sessionStorage.setItem('after-reload', missing.length || lists
+    ? `Brought back ${count(missing.length, 'song')} and ${count(lists, 'playlist')}.`
+    : 'Everything in that backup is already here.');
+  location.reload(); // so that every setting is read afresh
+}
 
 async function remove(song) {
   if (song === current) {
@@ -424,7 +585,7 @@ function renderSongs() {
     return rows.length ? [ul] : [];
   };
   let title = { all: 'All songs', recent: 'Recently played', group: view.group }[view.kind];
-  let actions = [];
+  let actions = shuffleButton(shown);
   let content;
   if (view.kind === 'playlists') {
     title = 'Playlists';
@@ -439,7 +600,7 @@ function renderSongs() {
     content = list(shown.map(songRow));
     if (view.kind === 'playlist') {
       title = playlist(view.id).title;
-      actions = playlistActions();
+      actions = playlistActions(actions);
     }
   }
   $('viewTitle').textContent = title;
@@ -448,6 +609,20 @@ function renderSongs() {
   $('noMatch').textContent = content.length ? '' : whyEmpty();
   $('noMatch').hidden = content.length > 0;
   $('songs').replaceChildren(...content);
+}
+
+// Plays everything in the list once, in a random order.
+function shuffleButton(shown) {
+  if (shown.length < 2) return [];
+  return [makeButton('button', 'Shuffle', 'shuffle', () => {
+    const names = shown.map((s) => s.name);
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+    setKeepGoing(true);
+    playSong(named(names)[0], { kind: 'recent', names });
+  })];
 }
 
 function whyEmpty() {
@@ -494,7 +669,10 @@ function songRow(song, i, all) {
   if (isCurrent) add.append(make('span', 'words', ' Playlist'));
   else add.classList.add('plus');
   // In a playlist this would look like taking the song off just that list.
-  if (isCurrent && ['all', 'group'].includes(view.kind)) extra('Remove', 'Remove from the app:', () => remove(song));
+  if (isCurrent && ['all', 'group'].includes(view.kind)) {
+    if (song.starter) extra('Remove', 'Remove from the app:', () => remove(song));
+    else extra('Change', 'Rename, copy or remove:', () => openDetails(song));
+  }
   return li;
 }
 
@@ -513,7 +691,7 @@ function playlistRow(p) {
   return li;
 }
 
-function playlistActions() {
+function playlistActions(shuffle) {
   const p = playlist(view.id);
   const first = songsIn(view)[0];
   const edit = makeButton('button', editing ? 'Done' : 'Change', 'edit', () => { editing = !editing; $('search').value = ''; render(); });
@@ -533,7 +711,7 @@ function playlistActions() {
     playSong(first);
   });
   playAll.disabled = !first;
-  return [playAll, edit];
+  return [playAll, ...shuffle, edit];
 }
 
 // Asks for a playlist's name, then hands it to `use`.
@@ -635,10 +813,11 @@ async function keepAwake(on) {
 }
 
 let toastTimer;
-function toast(text, ms = 6000, undo) {
+function toast(text, ms = 6000, undo, word = 'Undo') {
   clearTimeout(toastTimer);
   $('toastText').textContent = text;
   $('undo').hidden = !undo;
+  $('undo').textContent = word;
   $('undo').onclick = () => { $('toast').hidden = true; undo(); };
   $('toast').hidden = false;
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
@@ -681,18 +860,31 @@ $('sweep').onclick = () => {
   if (sweepTimer) { stopSweep(); keyboard.releaseAll(); } else sweep();
 };
 $('allOff').onclick = silenceStuckNote;
+$('record').onclick = () => (recorder.on ? finishRecording() : startRecording());
+for (const button of document.querySelectorAll('[data-pipe]')) button.onclick = () => markPipe(button.dataset.pipe);
+$('copyPipes').onclick = async () => {
+  await navigator.clipboard.writeText(`Organ pipes to look at\n${pipeList().join('\n')}`);
+  $('copyPipes').textContent = 'Copied';
+};
 for (const choice of document.getElementsByName('chord')) {
   choice.onchange = () => {
     stopSweep();
     keyboard.releaseAll();
     const chords = chordChoice()[1].length > 1;
+    lastPipe = null;
+    renderPipeNotes();
     $('keyName').textContent = chords ? 'Press a key to hear its chord' : '49 keys, one for each pipe';
     $('latchText').textContent = chords ? 'Keep each chord on until I press another' : 'Keep notes on until I press them again';
   };
 }
 $('latch').onchange = () => { stopSweep(); keyboard.releaseAll(); };
 $('keys').addEventListener('pointerdown', stopSweep, true);
-$('keyboardDialog').onclose = () => { stopSweep(); keyboard.releaseAll(); };
+$('keyboardDialog').onclose = async () => {
+  stopSweep();
+  if (recorder.on) return finishRecording();
+  keyboard.releaseAll();
+  if (current && !player.playing && !nextTimer && await select(current)) render(); // a pipe may have been marked
+};
 $('help').onclick = () => $('helpDialog').showModal();
 const helpActions = {
   test: () => playTestNotes(),
@@ -700,6 +892,8 @@ const helpActions = {
   match: () => { $('helpDialog').close(); openOrganDialog(true); },
   keyboard: () => { $('helpDialog').close(); openKeyboard(); },
   restore: bringBackStarters,
+  backUp,
+  putBack: () => { $('helpDialog').close(); $('files').click(); },
 };
 for (const button of document.querySelectorAll('[data-do]')) button.onclick = helpActions[button.dataset.do];
 $('connect').onclick = () => organ.connect();
@@ -756,4 +950,34 @@ globalThis.launchQueue?.setConsumer(async ({ files }) => {
   if (await select(song)) render();
 });
 
-navigator.serviceWorker?.register('sw.js');
+const news = sessionStorage.getItem('after-reload');
+if (news) toast(news);
+sessionStorage.removeItem('after-reload');
+
+// ---- New versions ----
+// They download by themselves. Offer to switch, but never during a song.
+
+let waiting = null;
+function offerUpdate() {
+  if (!waiting || player.playing || nextTimer || !$('toast').hidden || document.querySelector('dialog[open]')) return;
+  const worker = waiting;
+  waiting = null; // ask once; otherwise it switches the next time the app opens
+  toast('There’s a newer version of this app.', 20000, () => {
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    worker.postMessage('update');
+  }, 'Update now');
+}
+
+const registration = await navigator.serviceWorker?.register('sw.js').catch(console.error);
+if (registration) {
+  const watch = (worker) => {
+    if (!worker || !navigator.serviceWorker.controller) return; // the first visit isn't an update
+    const ready = () => { if (worker.state === 'installed') waiting = worker; };
+    ready();
+    worker.addEventListener('statechange', ready);
+  };
+  watch(registration.waiting || registration.installing);
+  registration.addEventListener('updatefound', () => watch(registration.installing));
+  setInterval(offerUpdate, 3000);
+  setInterval(() => registration.update().catch(() => {}), 6 * 3600 * 1000); // for when the app is left open
+}

@@ -61,3 +61,15 @@ test('the tune is not cut short by its accompaniment; repeats are struck again',
     n(0, 60, 0, 940), n(0, 60, 1000, 2000),
   ]);
 });
+
+test('songs go round a silent pipe', () => {
+  for (const s of index) {
+    const song = parseMidi(fs.readFileSync(new URL(s.file, songs)));
+    const silent = [40, 72, 84];
+    const { messages } = fitToOrgan(song, { channel: 0, low: 36, silent });
+    checkKeys(messages, s.title);
+    for (const { data: [, note] } of messages) {
+      assert.ok(note >= 36 && note < 36 + PIPES && !silent.includes(note), `${s.title}: ${note}`);
+    }
+  }
+});

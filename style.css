@@ -392,6 +392,23 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
 #keys .black[aria-pressed=true] { background: linear-gradient(90deg, #4b2c04 0 7%, transparent 14% 86%, #4b2c04 93%), linear-gradient(#8a5a12, #f0bd55 80%, #ffdf8f 90%, #9a6614); box-shadow: 0 .1rem .2rem rgb(0 0 0 / .6); }
 #keys button:focus-visible { z-index: 2; outline-offset: -.25rem; }
 
+/* Pipes that need attention carry a dot on their key. */
+#keys .silent::after, #keys .tune::after {
+  content: ''; position: absolute; left: 50%; bottom: 2.3rem; width: .9rem; height: .9rem; margin-left: -.45rem;
+  border-radius: 50%; background: var(--wine); box-shadow: 0 0 0 .12rem #fff6e2;
+}
+#keys .black::after { bottom: 1.3rem; }
+#keys .tune::after { background: #e0a020; }
+#keyboardDialog form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; }
+#pipeNote { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+#pipeNote [aria-pressed=true] { background: linear-gradient(#f0bd55, #ffe7a6); }
+#record i { display: inline-block; width: .85rem; height: .85rem; margin-right: .55rem; border-radius: 50%; background: #b3202c; }
+#record.on { background: linear-gradient(#96303a, #701b22); color: #fff6e2; }
+#record.on i { border-radius: .12rem; background: #fff6e2; }
+#pipeList h3 { margin: 1rem 0 .3rem; font: 1.3rem/1.3 var(--title); }
+#pipeList ul { margin: 0 0 .8rem; padding-left: 1.3em; }
+#pipeList .button { margin-bottom: 1.1rem; }
+
 /* ---- Narrow windows and phones: the panels stack ---- */
 @media (max-width: 860px) {
   html { font-size: 14.5px; }

@@ -83,6 +83,11 @@
       <button id="test" class="button" type="button">Play test notes</button>
       <button id="panic" class="button" type="button">Silence a stuck note</button>
     </div>
+    <div id="pipeList" hidden>
+      <h3>Pipes to look at</h3>
+      <ul id="pipeListItems"></ul>
+      <button id="copyPipes" class="button" type="button">Copy this list</button>
+    </div>
     <details id="match">
       <summary>Set up this organ</summary>
       <p>You only do this once. The app is made for an organ with 49 pipes.</p>
@@ -117,11 +122,20 @@
     </div>
     <div class="keybed"><div id="keys"></div></div>
     <div class="actions">
+      <button id="record" class="button" type="button"><i></i><span>Record</span></button>
       <button id="sweep" class="button" type="button">Play every pipe in turn</button>
       <button id="allOff" class="button" type="button">Stop all notes</button>
       <label class="tick"><input id="latch" type="checkbox" autocomplete="off"> <span id="latchText">Keep notes on until I press them again</span></label>
     </div>
-    <form method="dialog"><button class="button primary">Close keyboard</button></form>
+    <form method="dialog">
+      <button class="button primary">Close keyboard</button>
+      <div id="pipeNote" role="group" aria-labelledby="pipeNoteName" hidden>
+        <span id="pipeNoteName"></span>
+        <button class="button" type="button" data-pipe="">Fine</button>
+        <button class="button" type="button" data-pipe="silent">Silent</button>
+        <button class="button" type="button" data-pipe="tune">Out of tune</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="addToDialog" aria-labelledby="addToTitle">
@@ -141,6 +155,21 @@
       <div class="choice"><input id="nameInput" type="text" maxlength="60" autocomplete="off"><button class="button primary">Save</button></div>
     </form>
     <form method="dialog"><button class="button">Cancel</button></form>
+  </dialog>
+
+  <dialog id="detailsDialog" aria-labelledby="detailsTitle">
+    <h2 id="detailsTitle"></h2>
+    <form id="detailsForm" class="plain">
+      <label for="songTitle">Name of the song</label>
+      <div class="choice"><input id="songTitle" type="text" maxlength="100" autocomplete="off"></div>
+      <label for="songBy">Who wrote it, if you like</label>
+      <div class="choice"><input id="songBy" type="text" maxlength="100" autocomplete="off"><button class="button primary">Save</button></div>
+    </form>
+    <div class="actions">
+      <button id="copySong" class="button" type="button">Save a copy to Downloads</button>
+      <button id="removeSong" class="button" type="button">Remove this song</button>
+    </div>
+    <form method="dialog"><button class="button">Close</button></form>
   </dialog>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -184,7 +213,7 @@
 
     <details>
       <summary>Some notes are missing from the music</summary>
-      <p>First find out whether it’s the pipe or the song. Open the keyboard and press <b>Play every pipe in turn</b>. You should hear 49 notes going up, one after another. If one is silent, that pipe or its valve needs looking at.</p>
+      <p>First find out whether it’s the pipe or the song. Open the keyboard and press <b>Play every pipe in turn</b>. You should hear 49 notes going up, one after another. If one is silent, press that key and then <b>Silent</b> underneath. The songs that came with the app will use the pipe an octave away until it’s fixed.</p>
       <button class="button" type="button" data-do="keyboard">Open the keyboard</button>
       <p>If every pipe sounds but notes are missing from songs, check the organ settings.</p>
       <button class="button" type="button" data-do="match">Set up this organ</button>
@@ -219,7 +248,39 @@
         <li>Press <b>Open</b>. They’ll appear under <b>My songs</b>.</li>
       </ol>
       <p>Songs need to be MIDI files, with names ending in <b>.mid</b>. In Anvil Studio, save the song as a MIDI file first.</p>
-      <p>Keep your original files somewhere safe, as a spare copy.</p>
+    </details>
+
+    <details>
+      <summary>How do I record myself playing?</summary>
+      <ol>
+        <li>Press <b>Keyboard</b> on the right, then <b>Record</b>.</li>
+        <li>Play the keys on the screen. The recording starts with your first note.</li>
+        <li>Press <b>Finish recording</b>, type a name and press <b>Save</b>. It’ll be under <b>My songs</b>.</li>
+      </ol>
+      <p>This records the keyboard on the screen, not the keys on the organ itself.</p>
+    </details>
+
+    <details>
+      <summary>How do I rename a song, or send it to someone?</summary>
+      <p>This works for songs you added or recorded. Click the song, then press <b>Change</b> beside it. Type a new name and press <b>Save</b>, or press <b>Save a copy to Downloads</b> to get a file you can attach to an email.</p>
+    </details>
+
+    <details>
+      <summary>How do I keep a list of pipes that need fixing?</summary>
+      <ol>
+        <li>Press <b>Keyboard</b> on the right and press the key for the pipe.</li>
+        <li>Under the keys, choose <b>Silent</b> or <b>Out of tune</b>. A dot on the key marks it.</li>
+        <li>To see the whole list, click the brass plate at the top right.</li>
+      </ol>
+      <p>Once a pipe is fixed, press its key again and choose <b>Fine</b>.</p>
+    </details>
+
+    <details>
+      <summary>How do I back up my songs and playlists?</summary>
+      <p>Press <b>Save a backup</b>. It makes one file in your Downloads folder with your own songs, playlists and settings. Copy it to a USB stick or Google Drive.</p>
+      <button class="button" type="button" data-do="backUp">Save a backup</button>
+      <p>On a new computer, press <b>Put back a backup</b> and choose that file. Nothing already there is removed or changed.</p>
+      <button class="button" type="button" data-do="putBack">Put back a backup</button>
     </details>
 
     <details>
@@ -245,6 +306,7 @@
     <details>
       <summary>Can it play one song after another?</summary>
       <p>Yes. Turn on <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Calliope</b>, <b>Hymns</b> or another round knob on the left first.</p>
+      <p>For a surprise, press <b>Shuffle</b> above the songs. It plays them all in a mixed-up order.</p>
     </details>
 
     <details>

@@ -1,10 +1,10 @@
 // Keeps the app working without internet. Change VERSION whenever any file
 // changes, or computers that already have the app won't get the update.
-const VERSION = '7';
+const VERSION = '8';
 const CACHE = `organ-player-${VERSION}`;
 const FILES = [
   './', 'style.css', 'app.js', 'midi.js', 'player.js', 'organ.js', 'library.js', 'ticker.js',
-  'notes.js', 'pipes.js', 'keyboard.js', 'lists.js', 'fonts/libre-caslon-text.woff2', 'songs/index.json',
+  'notes.js', 'pipes.js', 'keyboard.js', 'lists.js', 'backup.js', 'recorder.js', 'fonts/libre-caslon-text.woff2', 'songs/index.json',
   'textures/walnut.webp', 'textures/walnut-upright.webp',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
 ];
@@ -17,6 +17,8 @@ addEventListener('install', (e) => {
     await cache.addAll(files.map((f) => new Request(f, { cache: 'reload' })));
   })());
 });
+// The page asks for this when he presses Update now.
+addEventListener('message', (e) => { if (e.data === 'update') skipWaiting(); });
 addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) =>
     Promise.all(keys.filter((k) => k.startsWith('organ-player-') && k !== CACHE).map((k) => caches.delete(k)))));

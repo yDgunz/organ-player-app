@@ -44,13 +44,21 @@ organ setup.
 - Speed is remembered for each song.
 - **Recent** lists the last 50 songs played, and **Playlists** holds his own lists.
   Press **+** beside a song to put it in one.
+- **Shuffle**, above the songs, plays the whole list once in a random order.
+- **Change**, beside a song he added or recorded, renames it, saves a copy as a
+  `.mid` file, or removes it.
 - **Help**, on the right, answers the common questions in plain language.
 - **Keyboard**, on the right, sounds single pipes, chords, or all 49 pipes
-  in turn.
+  in turn. **Record** there saves what's played on the screen's keys as a song.
+- After sounding a pipe, mark it **Silent** or **Out of tune**. Fitted songs play
+  a silent pipe's notes an octave away, and the brass plate shows the whole list.
 - If a pipe won't stop: click the brass plate at top right, then
   **Silence a stuck note**.
-- Songs are stored on the computer, inside the app. Keep the original files as
-  a backup: clearing Chrome's data for the site erases the app's copies.
+- Songs are stored on the computer, inside the app, and clearing Chrome's data
+  for the site erases them. **Help → How do I back up my songs and playlists?**
+  saves everything in one file. Putting it back only adds what's missing.
+- New versions download by themselves, and the app offers **Update now** when no
+  song is playing.
 
 ## Development
 

@@ -60,8 +60,9 @@ export function toMessages(notes) {
 export const PIPES = 49;
 
 // Rearranges a song for an organ with one keyboard of 49 pipes, the lowest being
-// `low`, that listens on `channel`. Notes it has no pipe for move by an octave.
-export function fitToOrgan(song, { channel, low }) {
+// `low`, that listens on `channel`. Notes it has no pipe for move by an octave,
+// and so do notes whose pipe is among the `silent` ones.
+export function fitToOrgan(song, { channel, low, silent = [] }) {
   const high = low + PIPES - 1;
   const notes = toNotes(song.messages, song.duration).filter((n) => n.part !== 9); // drums
   const missing = (shift) => notes.reduce((sum, n) =>
@@ -87,6 +88,11 @@ export function fitToOrgan(song, { channel, low }) {
     if (note - 12 >= low + 24 && nearTooHigh(n)) note -= 12;
     while (note > high) note -= 12;
     while (note < low) note += 12;
+    if (silent.includes(note)) {
+      const up = note < low + PIPES / 2 ? 12 : -12; // towards the middle first
+      const near = [note + up, note - up, note + 2 * up, note - 2 * up];
+      note = near.find((x) => x >= low && x <= high && !silent.includes(x)) ?? note;
+    }
     return { ...n, note };
   });
   return {

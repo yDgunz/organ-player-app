@@ -18,7 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseMidi } from '../midi.js';
+import { parseMidi, writeMidi } from '../midi.js';
 import { toNotes, tidy, toMessages } from '../notes.js';
 
 const source = process.argv[2];
@@ -69,30 +69,6 @@ function piece(tracks, { parts, times = 1 }) {
   const end = endOf(once);
   return Array.from({ length: times }, (_, t) =>
     once.map((n) => ({ ...n, start: n.start + t * end, end: n.end + t * end }))).flat();
-}
-
-const text = (s) => [...Buffer.from(s, 'latin1')];
-const u32 = (n) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255];
-const delta = (n) => {
-  const bytes = [n & 127];
-  while ((n >>= 7)) bytes.unshift((n & 127) | 128);
-  return bytes;
-};
-
-// 500 ticks a beat at 120 beats a minute, so that one tick is one millisecond.
-function writeMidi(messages) {
-  const track = [0, 0xff, 0x51, 3, 0x07, 0xa1, 0x20];
-  let now = 0;
-  for (const { time, data } of messages) {
-    const t = Math.round(time);
-    track.push(...delta(t - now), ...data);
-    now = t;
-  }
-  track.push(0, 0xff, 0x2f, 0);
-  return Uint8Array.from([
-    ...text('MThd'), ...u32(6), 0, 0, 0, 1, 500 >> 8, 500 & 255,
-    ...text('MTrk'), ...u32(track.length), ...track,
-  ]);
 }
 
 for (const f of fs.readdirSync(out)) if (f.endsWith('.mid')) fs.unlinkSync(new URL(f, out));
