@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organ Player</title>
+  <meta name="description" content="Plays MIDI files on a pipe organ.">
+  <meta name="theme-color" content="#3a241b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button id="status" class="status" type="button"><span class="lamp"></span><span id="statusText">Looking for the organ…</span></button>
+    <div class="tools">
+      <button id="help" class="button" type="button">Help</button>
+      <button id="add" class="button" type="button">Add music</button>
+    </div>
+    <input id="files" type="file" multiple hidden>
+  </header>
+
+  <nav>
+    <div id="groups" role="group" aria-label="Which songs to show"></div>
+    <input id="search" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off">
+  </nav>
+
+  <main>
+    <div id="songs"></div>
+    <p id="noMatch" hidden>No songs match. Clear the “Find a song” box to see them all.</p>
+  </main>
+
+  <footer>
+    <div class="now">
+      <div class="name">
+        <h1 id="title">Pick a song</h1>
+        <p id="by"></p>
+      </div>
+      <div id="pipes" aria-hidden="true"></div>
+    </div>
+    <div class="seek">
+      <span id="elapsed">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Place in the song" disabled>
+      <span id="total">0:00</span>
+    </div>
+    <div class="console">
+      <div class="speed" role="group" aria-label="Speed">
+        <button id="slower" type="button">Slower</button>
+        <output id="speed">100%</output>
+        <button id="faster" type="button">Faster</button>
+      </div>
+      <div class="knobs">
+        <button id="play" class="knob big" type="button" disabled>Play</button>
+        <button id="stop" class="knob" type="button" disabled>Stop</button>
+        <button id="next" class="knob" type="button">Next</button>
+      </div>
+      <label class="keep"><input id="keepGoing" type="checkbox"> Keep playing the next song</label>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo" type="button" hidden>Undo</button></div>
+
+  <dialog id="organDialog" aria-labelledby="organTitle">
+    <h2 id="organTitle">Organ</h2>
+    <p id="organHelp"></p>
+    <button id="connect" class="button primary" type="button">Connect to the organ</button>
+    <label id="portRow">Play through <select id="port"></select></label>
+    <div class="actions">
+      <button id="test" class="button" type="button">Play test notes</button>
+      <button id="panic" class="button" type="button">Silence a stuck note</button>
+    </div>
+    <details id="match">
+      <summary>Match the starter songs to this organ</summary>
+      <p>You only do this once. Press each <b>Try it</b> button and listen. If the wrong keyboard sounds, or nothing does, choose another number and try again.</p>
+      <p>No second keyboard or no pedals? Give them the same number as the main keyboard.</p>
+      <div id="parts"></div>
+      <p class="quiet">This only affects the songs that came with the app. Songs you add always play exactly as they were saved.</p>
+    </details>
+    <form method="dialog"><button class="button">Close</button></form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Help</h2>
+    <p>Click a question to see the answer.</p>
+
+    <details open>
+      <summary>How do I play a song?</summary>
+      <ol>
+        <li>Turn on the organ and pull out the stops you like.</li>
+        <li>Look at the top left of this window. It should say <b>Organ connected</b> with a green light.</li>
+        <li>Click the name of a song. It starts playing right away.</li>
+      </ol>
+      <p>Press <b>Pause</b> to take a break and <b>Play</b> to carry on. Press <b>Stop</b> to finish.</p>
+    </details>
+
+    <details>
+      <summary>The organ makes no sound</summary>
+      <p>Try these one at a time:</p>
+      <ol>
+        <li>Is the organ switched on, with at least one stop pulled out?</li>
+        <li>Is the cable from the organ plugged into this computer? Unplug it, count to five, and plug it back in.</li>
+        <li>Does the top left of this window say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
+        <li>Press the button below. You should hear five notes going up.</li>
+        <li>Still nothing? Close this app, open it again, and try once more.</li>
+      </ol>
+      <button class="button" type="button" data-do="test">Play test notes</button>
+    </details>
+
+    <details>
+      <summary>The music comes out of the computer, not the organ</summary>
+      <p>That happens when the app can’t find the organ. Turn the organ on and plug in its cable. The light at the top left turns green when it’s found. Then press <b>Play</b>.</p>
+    </details>
+
+    <details>
+      <summary>A note is stuck and won’t stop</summary>
+      <p>Press this button. It lets go of every key on the organ.</p>
+      <button class="button" type="button" data-do="panic">Silence a stuck note</button>
+      <p>If it keeps sounding, push in all the stops or turn the organ off and on again.</p>
+    </details>
+
+    <details>
+      <summary>Part of the music is missing, or it’s on the wrong keyboard</summary>
+      <p>First check that each keyboard and the pedals have a stop pulled out.</p>
+      <p>If a song that came with the app still sounds wrong, the app needs to know which keyboard is which. That takes a minute and is only done once.</p>
+      <button class="button" type="button" data-do="match">Match the songs to this organ</button>
+    </details>
+
+    <details>
+      <summary>How do I add my own songs?</summary>
+      <ol>
+        <li>Press <b>Add music</b> at the top right.</li>
+        <li>Find the folder with your songs. If they’re on a USB stick, plug it in and look for its name on the left.</li>
+        <li>Click a song. To pick all of them, click one and then press <kbd>Ctrl</kbd> and <kbd>A</kbd> together.</li>
+        <li>Press <b>Open</b>. They’ll appear under <b>My songs</b>.</li>
+      </ol>
+      <p>Songs need to be MIDI files, with names ending in <b>.mid</b>. In Anvil Studio, save the song as a MIDI file first.</p>
+      <p>Keep your original files somewhere safe, as a spare copy.</p>
+    </details>
+
+    <details>
+      <summary>Can I make a song slower or faster?</summary>
+      <p>Yes. Click the song, then press <b>Slower</b> or <b>Faster</b> at the bottom left. The app remembers your choice for that song. The normal speed is 100%.</p>
+    </details>
+
+    <details>
+      <summary>Can it play one song after another?</summary>
+      <p>Yes. Tick <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Hymns</b>, <b>Christmas</b> or another button above the list first.</p>
+    </details>
+
+    <details>
+      <summary>How do I take a song off the list?</summary>
+      <p>Click the song, then press <b>Remove</b> beside its name. If you change your mind, press <b>Undo</b>.</p>
+      <p>This button brings back any songs that came with the app:</p>
+      <button class="button" type="button" data-do="restore">Bring back the starter songs</button>
+    </details>
+
+    <details>
+      <summary>Do I need the internet?</summary>
+      <p>No. Once the app has been opened with the internet on, it works without it.</p>
+    </details>
+
+    <p class="quiet">The starter songs come from the Open Hymnal Project and the Mutopia Project. <a href="https://github.com/yDgunz/organ-player-app/blob/main/songs/CREDITS.md" target="_blank" rel="noopener">See the full credits</a></p>
+    <form method="dialog"><button class="button primary">Close help</button></form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
