@@ -1,8 +1,7 @@
 # Where the starter songs come from
 
 These files were converted to MIDI and changed for this app: the voices were
-assigned to keyboards and pedals, notes outside an organ's range were moved by an
-octave, some tempos were altered, and hymns repeat for several verses. Each file
+separated into parts, some tempos were altered, and hymns repeat for several verses. Each file
 here is under the same terms as its source. "Public domain" is as stated by the
 source, and refers to the United States.
 
@@ -63,7 +62,27 @@ they are in the public domain.
 - What Child Is This? (Greensleeves, English traditional)
 - Jesu, Joy of Man’s Desiring (Johann Sebastian Bach)
 
-## Classical and ragtime
+## Fairground arrangements
+
+Arranged for this app from melodies published before 1930, and free for any use
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+- Over the Waves (Juventino Rosas)
+- Daisy Bell (A Bicycle Built for Two) (Harry Dacre)
+- Take Me Out to the Ball Game (Albert Von Tilzer)
+- The Man on the Flying Trapeze (Gaston Lyle)
+- The Band Played On (Charles B. Ward)
+- The Sidewalks of New York (Charles B. Lawlor)
+- In My Merry Oldsmobile (Gus Edwards)
+- The Sailor’s Hornpipe (English traditional)
+- Pop! Goes the Weasel (English traditional)
+- Radetzky March (Johann Strauss I)
+- Jenny Lind Polka (Anton Wallerstein)
+- Funiculì, Funiculà (Luigi Denza)
+- I’m Forever Blowing Bubbles (John Kellette)
+- Little Brown Jug (Joseph Winner)
+
+## Classical, marches and ragtime
 
 From the [Mutopia Project](https://www.mutopiaproject.org/).
 
@@ -86,3 +105,20 @@ From the [Mutopia Project](https://www.mutopiaproject.org/).
 | Gymnopédie No. 1 | Erik Satie | Evin Robertson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2014/12/14-37 |
 | The Entertainer | Scott Joplin | Chris Sawer | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2016/11/25-263 |
 | Maple Leaf Rag | Scott Joplin | Chris Sawer | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2011/11/13-23 |
+| The Stars and Stripes Forever | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2017/11/06-626 |
+| The Liberty Bell | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/11/09-625 |
+| The Washington Post | John Philip Sousa | Renato Biolcati Rinaldi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Mutopia-2009/03/19-1321 |
+| King Cotton | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/11/20-634 |
+| El Capitan | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/11/20-600 |
+| Hands Across the Sea | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/10/17-609 |
+| The Gladiator | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/11/19-623 |
+| The Invincible Eagle | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/11/09-624 |
+| Thunder and Lightning Polka | Johann Strauss II | Stan Sanderson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/10/17-610 |
+| The Easy Winners | Scott Joplin | Tom Harke | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2013/01/08-352 |
+| Peacherine Rag | Scott Joplin | Antonio Palamà | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2007/10/29-335 |
+| Pineapple Rag | Scott Joplin | Coyau | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2014/01/12-1899 |
+| The Strenuous Life | Scott Joplin | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/09/19-1542 |
+| Sunflower Slow Drag | Scott Joplin | Daniel Škarda | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2013/03/03-465 |
+| A Breeze from Alabama | Scott Joplin | Daniel Škarda | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2013/03/03-485 |
+| St. Louis Rag | Tom Turpin | Stan Sanderson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-369 |
+| Harlem Rag | Tom Turpin | Stan Sanderson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-443 |

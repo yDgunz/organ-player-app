@@ -1,0 +1,176 @@
+% Fairground arrangements made for this app: old melodies, now in the public
+% domain in the United States, with an oom-pah accompaniment from the chords.
+% Each tune's number is matched to its song in songs.json.
+
+X:1
+T:Over the Waves (Juventino Rosas, 1888)
+M:3/4
+L:1/4
+Q:1/4=184
+K:G
+|: "G"B,3 | ^A,B,D | G3- | GFG | AGF | GB,D | "D7"F3- | F3 |
+C3 | B,CD | F3- | F^EF | GF^E | FCF | "G"B,3- | B,3 |
+"G"B,3 | ^A,B,D | G3- | GFG | AGF | GB,D | "C"E3- | E3 |
+"Am"E3 | Ace | "G"d3- | "Em"dcB | "A7"AGF | "D7"EFA | "G"G3- | G3 :|
+|: "G"B^AB | gfe | g3- | gfe | B^AB | edc | "D7"F3- | F3 |
+F^EF | edc | e3- | edc | F^EF | cBA | "G"B3- | B3 |
+"G"B^AB | gfe | g3- | gfe | B^AB | edc | "C"E3- | E3 |
+"Am"E^DE | Ace | "G"d3 | "Em"dcB | "A7"AGF | "D7"EFA | "G"G3- | G3 :|
+
+X:2
+T:Daisy Bell (Harry Dacre, 1892)
+M:3/4
+L:1/4
+Q:1/4=176
+K:C
+"C"g^fg | edc | "G7"d2B | G3 | d3 | G3 | "C"g3 | e3 |
+g^fg | edc | "G7"d2B | G3 | "C"cGc | "G7"BGd | "C"c3- | c3 |
+"Am"efe | "E7"dcB | "Am"e2c | A3 | "G7"gfe | d2^d | "C"e3- | e3 |
+"Am"efe | "E7"dcB | "Am"e2c | A2e | "D7"da^f | e2d | "G7"g3- | g3 |
+"C"g3 | e3 | c3 | G3 | "F"ABc | A2c | "C"G3- | G3 |
+"G7"d3 | g3 | "C"e3 | "Am"c3 | "D7"ABc | d2e | "G7"d3- | d2e |
+"G7"fed | g2e | "C"dc2- | c2d | "C"e2c | "F"A2c | "C"AG2- | G2G |
+"C"c2e | "G7"d2G | "C"c2e | "G7"def | "C"gec | "G7"d2G | "C"c3- | c3 |]
+
+X:3
+T:Take Me Out to the Ball Game (Albert Von Tilzer, 1908)
+M:3/4
+L:1/4
+Q:1/4=176
+K:D
+|: "D"d2d' | baf | "A7"a3 | e3 | "D"d2d' | baf | "A7"a3- | a3 |
+"B7"b^ab | fga | "Em"b2g | e3 | "E7"b2b | bc'd' | "A7"e'c'b | afe |
+"D"d2d' | baf | "A7"a3 | e2e | "D"d2e | "D7"fga | "G"b3- | bbc' |
+"G"d'3 | "^G"d'3 | "D"d'c'b | "B7"a^ga | "E7"b3 | "A7"c'3 | "D"d'3- | d'3 :|
+
+X:4
+T:The Man on the Flying Trapeze (Gaston Lyle, 1867)
+M:3/4
+L:1/4
+Q:1/4=184
+K:C
+z2 G | "C"Gcd | eee | "F"fAA | "Dm"d3 | "G7"GBc | ded | "C"dcA | G3 |
+"C"Gcd | eee | "F"fAA | "Dm"d2g | "G7"gBc | ded | "C"c3- | c2A/B/ |
+"Am"cBA | cBA | Ae2- | e2A/B/ | cBA | cBA | "E7"E3- | E2A |
+"Am"cBA | cBA | Aee | e2c/d/ | "D7"eee | eee | e3 | "G7"g2G |
+"C"Gcd | eee | "F"fAA | "Dm"d2G | "G7"GBc | ded | "C"dcA | G2G |
+"C"Gcd | eee | "F"fAA | "Dm"d2g | "G7"gBc | ded | "C"c3- | c3 |]
+
+X:5
+T:The Band Played On (Charles B. Ward, 1895)
+M:3/4
+L:1/4
+Q:1/4=184
+K:G
+|: "G"GBG | FBF | EGE | D2E/G/ | "D7"F3 | c3 | c3- | c2D |
+"D7"FAF | EDE | FAF | EDE | "G"D3 | B3 | B3- | B2E/F/ |
+"G"GGG | "D7"FFF | "G7"=FFF | "C"E3/2EE/ | "Am"EEE | EA3/2B/ | c3- | c2E |
+"C"E^DE | "A7"GF3/2E/ | "G"DEF | "Em"G2A/B/ | "A7"E3 | "D7"F3 | "G"G3- | G3 :|
+
+X:6
+T:The Sidewalks of New York (Charles B. Lawlor, 1894)
+M:3/4
+L:1/4
+Q:1/4=184
+K:G
+|: "G"B2d | "D7"A2B | "G"GB2- | B2G | "C"G2G | AGE | "G"G3- | G2G |
+"C"G2G | AGE | "G"DG2- | G2B | "Em"B2A | "A7"E2B | "D7"A3- | A3 |
+"G"B2d | "D7"A2B | "G"GB2- | B2G | "C"G2G | AGE | "G"G3- | G2G |
+"C"G2A | GED | "G"DG2 | "D7"c2B | "G"B2A | "D7"E2F | "G"G3- | G3 |
+"G"d3 | B3 | "C"A3 | "G"G3 | "C"A2G | E2F | "G"G3- | G2G |
+"C"G2G | AGE | "G"DG2 | cB2 | "A7"BA2 | AE2 | "D7"A3- | A3 |
+"G"B2d | "D7"A2B | "G"GB2- | B3 | "C"G2G | AGE | "G"G3- | G3 |
+"C"G2G | AGE | "G"DG2 | cB2 | "A7"BA2 | "D7"E2F | "G"G3- | G3 :|
+
+X:7
+T:In My Merry Oldsmobile (Gus Edwards, 1905)
+M:3/4
+L:1/4
+Q:1/4=184
+K:G
+|: zd^c | "G"B2D | B2D | "E7"B3- | Bc^A | "A7"A2E | A2E | A3- | AA^G |
+"D7"F2d | d2d | d3 | DEF | "G"G2d | d2d | "D7"d3- | dd^c |
+"G"B2D | B2D | "E7"B3- | Bc^A | "A7"A2E | A2E | A3- | AA^G |
+"D7"F2d | d^cd | "G"e2d | BAG | "A7"A2^G | "D7"A2B | "G"G3- | G3 :|
+
+X:8
+T:The Sailor's Hornpipe (English traditional)
+M:4/4
+L:1/8
+Q:1/4=190
+K:G
+|: gf | "G"g2G2G2dc | Bdg2gbag | "A7"a2A2A2AG | "D7"FAd2d2ef |
+"G"gfed "C"edcB | "Am"cBAG "D7"GFED | "C"EGFA "D7"GBAc | "G"B2G2G2 :|
+|: dc | "G"BdgdBdgd | "C"e2c2c2ed | "A7"^ceaeceae | "D7"f2d2d2B2 |
+"C"c2e2edcB | "Am"cBAG "D7"GFED | "C"EGFA "D7"GBAc | "G"B2G2G2 :|
+
+X:9
+T:Pop! Goes the Weasel (English traditional)
+M:6/8
+L:1/8
+Q:3/8=112
+K:G
+|: D | "G"G2G "D7"A2A | "G"BdB G2D | "G"G2G "D7"A2A | "G"B3 G2D |
+"G"G2G "D7"A2A | "G"BdB G3 | "C"e3 "D7"A2c | "G"B3 G2 :|
+|: d | "C"g2e "D7"f2a | "G"gdB G2d | "C"g2e "D7"f2a | "G"g3 d3 |
+"C"c2B c2d | "C"e2f "G"g3 | "C"e3 "D7"A2c | "G"B3 G2 :|
+
+X:10
+T:Radetzky March (Johann Strauss I, 1848)
+M:4/4
+L:1/8
+Q:1/4=200
+K:D
+|: FE | "D"F2F^EF2FE | FzEzDzF^E | F2F^EF2FE | FzBzAzAF |
+"A7"GzBzAzAE | "D"FzBzAzAF | "A"Ezc2 "E7"DzB2 | "A"AzA^GAB :|
+|: dc | "G"dzdcdzdc | dzgzBzdc | "D"dzdcdzdc | dzfzAzAz |
+"A7"A4GzBz | "D"B4Azdz | "A7"czcBAzGz | "D"BzBAGzFz |
+"A7"A4GzBz | "D"B4Azdz | "A7"czc^ABzdz | "D"d2d2d2 :|
+
+X:11
+T:Jenny Lind Polka (Anton Wallerstein, 1846)
+M:4/4
+L:1/8
+Q:1/4=200
+K:D
+|: AG | "D"F2A2 "A7"G2B2 | "D"A2f2fef2 | "A7"G2e2e^de2 | "D"F2d2 "A7"d2AG |
+"D"F2A2 "A7"G2B2 | "D"A2f2fef2 | "Em"g2f2 "A7"egfe | "D"d2f2d2 :|
+K:G
+|: ef | "C"g2gfe2fe | "G"d2B2BAB2 | "D7"c2A2AGA2 | "G"B2G2G2ef |
+"C"g2gfe2fe | "G"d2B2BAB2 | "D7"c2A2AcBA | "G"G2B2G2 :|
+
+X:12
+T:Funiculi, Funicula (Luigi Denza, 1880)
+M:6/8
+L:1/8
+Q:3/8=126
+K:F
+|: z5c | "F"f6- | f2fe2e | "F"c2cd2d | A3A3- | A2A "C7"G2F | "F"F6- | F2A "C7"G2F | "F"F6- |
+F3z2c | f6- | f2fe2e | c2cd2d | A3A3- | A2A "C7"G2F | "F"F6- | F2A "C7"G2F | "F"F6- |
+F3z2A | "Am"A6- | A2A "E7"=B2B | "Am"A2A "E7"=B2B | "Am"A3A3- | A2E "E7"E2E | "Am"E6- | E2E "E7"E2E | "Am"E6- |
+E3z2c | "C"c6- | c2c "G7"d2d | "C"c2c "G7"d2d | "C"c3c3- | c2G "G7"G2G | "C"G6- | G2G "G7"G2G | "C7"G6- |
+GzABcd | "C7"e3d3 | e3d3 | f2ed2f | e6 | e3d3 | e3d3 | f2ed2f |
+"F"c2AA2A | "A7"A2AA2A | "Dm"A2AA2A | "A7"A2AA2A | "Dm"f6- | f6 | "Bb"g2fd2f | "F"c2AA2B |
+"C7"c2BA2G | "F"F3f3 :|
+
+X:13
+T:I'm Forever Blowing Bubbles (John Kellette, 1919)
+M:3/4
+L:1/4
+Q:1/4=160
+K:Bb
+|: "Bb"F3/2G/F/=E/ | "F7"E2G | "Bb"FB2- | B3 | "Eb"B3/2c/B/A/ | B2G | "Bb"F3- | F3 |
+"Eb"GBG | "Bb"F3 | "Eb"G/A/BG | "Bb"F3 | "C7"=EGA | B2G | "F7"A2B | c3 |
+"Bb"d2^c | d2B | "D7"cA2- | A3 | "Gm"B2c | "Eb"B2G | "F7"A3- | A3 |
+"Bb"F3/2G/F/=E/ | "F7"E2G | "Bb"FB2- | B2A/B/ | "C7"dc2 | "F7"G2A | "Bb"B3- | B3 :|
+
+X:14
+T:Little Brown Jug (Joseph Winner, 1869)
+M:4/4
+L:1/8
+Q:1/4=190
+K:D
+|: "D"F2A2A4 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"d2e2f4 |
+F2A2A4 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"e2d2d4 :|
+|: "D"f2d2A2F2 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"d2e2f4 |
+"D"f2d2A2F2 | "G"G2B2B4 | "A7"ccc2B2c2 | "D"e2d2d4 :|

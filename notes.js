@@ -24,16 +24,16 @@ export function toNotes(messages, duration) {
 }
 
 // One organ key can't be pressed twice at once, and a pipe needs a moment of
-// silence to be heard again. Where two voices share a key, join them up, with a
-// short gap wherever the note is struck afresh.
+// silence to be heard again. Where two parts share a key, join them up, with a
+// short gap wherever the note is struck afresh. Part 0 has the tune: when an
+// accompanying part lands on a note the tune is holding, the tune holds on.
 export function tidy(notes) {
   const keys = new Map();
-  for (const n of [...notes].sort((a, b) => a.start - b.start)) {
-    const key = n.part * 128 + n.note;
-    if (!keys.has(key)) keys.set(key, []);
-    const line = keys.get(key);
+  for (const n of [...notes].sort((a, b) => a.start - b.start || a.part - b.part)) {
+    if (!keys.has(n.note)) keys.set(n.note, []);
+    const line = keys.get(n.note);
     const last = line.at(-1);
-    if (last && n.start - last.start < 30) {
+    if (last && (n.start - last.start < 30 || (n.part > last.part && n.start < last.end))) {
       last.end = Math.max(last.end, n.end);
       continue;
     }
@@ -57,10 +57,40 @@ export function toMessages(notes) {
     .sort((a, b) => a.time - b.time || (a.data[0] & 0x10) - (b.data[0] & 0x10));
 }
 
-// The starter songs are written for part 0 (main keyboard), 1 (second keyboard)
-// and 2 (pedals). Send each to the channel this organ uses for it.
-export function assignChannels(song, channels) {
-  const notes = toNotes(song.messages, song.duration)
-    .map((n) => ({ ...n, part: channels[n.part] ?? channels[0] }));
-  return { messages: toMessages(tidy(notes)), duration: song.duration };
+export const PIPES = 49;
+
+// Rearranges a song for an organ with one keyboard of 49 pipes, the lowest being
+// `low`, that listens on `channel`. Notes it has no pipe for move by an octave.
+export function fitToOrgan(song, { channel, low }) {
+  const high = low + PIPES - 1;
+  const notes = toNotes(song.messages, song.duration).filter((n) => n.part !== 9); // drums
+  const missing = (shift) => notes.reduce((sum, n) =>
+    sum + (n.note + shift < low || n.note + shift > high ? n.end - n.start : 0), 0);
+
+  // First see whether another key suits the pipes better. Stay put unless it
+  // really helps: 1% of the music for every semitone moved.
+  const total = notes.reduce((sum, n) => sum + n.end - n.start, 0);
+  const cost = (shift) => missing(shift) + Math.abs(shift) * total * 0.01;
+  const shift = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 12, -12, 24, -24]
+    .reduce((best, s) => (cost(s) < cost(best) ? s : best));
+
+  // Bring down whole phrases that run off the top, not just the notes that do,
+  // so that tunes keep their shape.
+  const tooHigh = new Map();
+  for (const n of notes) {
+    if (n.note + shift > high) tooHigh.set(n.part, [...(tooHigh.get(n.part) || []), n.start]);
+  }
+  const nearTooHigh = (n) => (tooHigh.get(n.part) || []).some((t) => Math.abs(t - n.start) < 1200);
+
+  const fitted = notes.map((n) => {
+    let note = n.note + shift;
+    if (note - 12 >= low + 24 && nearTooHigh(n)) note -= 12;
+    while (note > high) note -= 12;
+    while (note < low) note += 12;
+    return { ...n, note };
+  });
+  return {
+    messages: toMessages(tidy(fitted).map((n) => ({ ...n, part: channel }))),
+    duration: song.duration,
+  };
 }

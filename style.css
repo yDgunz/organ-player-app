@@ -109,15 +109,15 @@ footer h1 {
 footer p { margin: 0; min-height: 1.45em; color: #dccdb8; font-size: 17px; }
 
 #pipes {
-  flex: none; display: flex; align-items: flex-end; gap: 2px;
+  flex: none; display: flex; align-items: flex-end; gap: 1px;
   height: 78px; padding: 0 8px; border-bottom: 5px solid #a98338;
 }
 #pipes span {
-  position: relative; width: 9px; border-radius: 3px 3px 0 0;
+  position: relative; width: 7px; border-radius: 3px 3px 0 0;
   background: linear-gradient(90deg, #6d6a66, #d8d5cf 35%, #a5a19b 60%, #595652);
 }
 #pipes span::after { /* the mouth */
-  content: ""; position: absolute; left: 2px; right: 2px; bottom: 9px; height: 3px;
+  content: ""; position: absolute; left: 1.5px; right: 1.5px; bottom: 9px; height: 3px;
   border-radius: 2px 2px 0 0; background: #2a211c;
 }
 #pipes .sounding { background: linear-gradient(90deg, #a97a24, #fff0bd 35%, #f0c860 60%, #94681b); }
@@ -182,7 +182,29 @@ details > :not(summary) { margin-left: 26px; }
 details ol { padding-left: 1.3em; }
 details li { margin: 8px 0; }
 kbd { padding: 1px 8px; border: 1px solid #8b8478; border-radius: 5px; background: var(--wall); font: inherit; font-size: 17px; }
-.part { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; margin: 10px 0; }
+#match ol { padding-left: 1.2em; }
+.choice { display: flex; gap: 12px; margin: 10px 0 18px; }
+.choice select { min-width: 160px; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.tick input { flex: none; width: 26px; height: 26px; accent-color: var(--walnut); }
+
+/* On-screen keyboard */
+#keyboardDialog { width: min(1240px, calc(100% - 24px)); }
+#keyName { font: 24px/1.3 var(--title); }
+.keybed {
+  overflow-x: auto; padding: 14px 14px 16px; border-radius: 8px;
+  background: linear-gradient(#4a2f24, var(--walnut) 40%, var(--walnut-dark));
+}
+#keys { position: relative; min-width: 860px; height: 210px; touch-action: none; user-select: none; }
+#keys button { position: absolute; top: 0; border: 1px solid #6f665a; border-radius: 0 0 5px 5px; }
+#keys .white {
+  height: 100%; padding: 0 0 8px; display: flex; align-items: flex-end; justify-content: center;
+  background: linear-gradient(#e9dfc6, var(--ivory) 12%, #fffdf6 94%, #d9ccb0); font-size: 15px;
+}
+#keys .black { z-index: 1; height: 61%; background: linear-gradient(90deg, #17100c, #4a3a31 45%, #17100c); }
+#keys [aria-pressed=true] { background: linear-gradient(#e2b552, #ffe7a6); }
+#keys button:focus-visible { z-index: 2; outline-offset: -4px; }
+#keyboardDialog .actions { align-items: center; }
 
 @media (max-width: 900px) {
   .console { grid-template-columns: 1fr 1fr; margin-top: 6px; }

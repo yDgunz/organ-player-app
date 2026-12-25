@@ -10,6 +10,9 @@
 //  - Mutopia Project (github.com/MutopiaProject/MutopiaProject):
 //      convert-ly -e piece.ly, then lilypond -dno-print-pages piece.ly
 //
+//  - Our own arrangements in tools/calliope.abc:
+//      abc2midi tools/calliope.abc <number> -NFER -o <id>.mid
+//
 // Only notes are kept. Program changes and controllers are dropped because on a
 // real organ they can change the stops.
 
@@ -21,14 +24,6 @@ import { toNotes, tidy, toMessages } from '../notes.js';
 const source = process.argv[2];
 const out = new URL('../songs/', import.meta.url);
 const list = JSON.parse(fs.readFileSync(new URL('songs.json', import.meta.url)));
-
-const MANUAL = [36, 96]; // the 61 keys of an organ keyboard
-const PEDAL = [36, 67]; // and the 32 pedals
-const fold = (note, [low, high]) => {
-  while (note < low) note += 12;
-  while (note > high) note -= 12;
-  return note;
-};
 
 // Notes of each track, as [{ note, start, end }]
 function readTracks(file) {
@@ -55,13 +50,7 @@ function readTracks(file) {
 const endOf = (notes) => Math.max(...notes.map((n) => n.end));
 
 function hymn(tracks, { verses }) {
-  // All the voices on the main keyboard, with the bass doubled on the pedals.
-  const used = tracks.filter((t) => t.length > 1);
-  const bass = used.at(-1);
-  const pedal = bass
-    .filter((n) => !bass.some((o) => o !== n && Math.abs(o.start - n.start) < 5 && o.note < n.note))
-    .map((n) => ({ ...n, part: 2 }));
-  const verse = [...tracks.flat().map((n) => ({ ...n, part: 0 })), ...pedal];
+  const verse = tracks.flat().map((n) => ({ ...n, part: 0 }));
   const end = endOf(verse);
   const notes = [];
   for (let v = 0; v < verses; v++) {
@@ -116,12 +105,13 @@ for (const entry of list) {
   const speed = entry.speed || 1;
   let notes = (isHymn ? hymn(tracks, entry) : piece(tracks, entry)).map((n) => ({
     part: n.part,
-    note: fold(n.note, n.part === 2 ? PEDAL : MANUAL),
+    note: n.note + (n.part === 0 && entry.tune ? entry.tune : 0),
     start: n.start / speed,
     end: n.end / speed,
   }));
   const first = Math.min(...notes.map((n) => n.start));
-  notes = tidy(notes.map((n) => ({ ...n, start: n.start - first, end: n.end - first })));
+  notes = [0, 1, 2].flatMap((part) => tidy(notes.filter((n) => n.part === part)
+    .map((n) => ({ ...n, start: n.start - first, end: n.end - first }))));
   const messages = toMessages(notes);
   const file = `${entry.id}.mid`;
   fs.writeFileSync(new URL(file, out), writeMidi(messages));
@@ -134,13 +124,13 @@ const LICENSES = {
   'CC0-1.0': '[public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/)',
   'CC-BY-SA-4.0': '[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)',
 };
-const hymns = credits.filter((c) => !c.typesetter);
+const ours = credits.filter((c) => c.ours);
+const hymns = credits.filter((c) => !c.typesetter && !c.ours);
 const pieces = credits.filter((c) => c.typesetter);
 fs.writeFileSync(new URL('CREDITS.md', out), `# Where the starter songs come from
 
 These files were converted to MIDI and changed for this app: the voices were
-assigned to keyboards and pedals, notes outside an organ's range were moved by an
-octave, some tempos were altered, and hymns repeat for several verses. Each file
+separated into parts, some tempos were altered, and hymns repeat for several verses. Each file
 here is under the same terms as its source. "Public domain" is as stated by the
 source, and refers to the United States.
 
@@ -151,7 +141,14 @@ they are in the public domain.
 
 ${hymns.map((c) => `- ${c.title} (${c.by})`).join('\n')}
 
-## Classical and ragtime
+## Fairground arrangements
+
+Arranged for this app from melodies published before 1930, and free for any use
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+${ours.map((c) => `- ${c.title} (${c.by})`).join('\n')}
+
+## Classical, marches and ragtime
 
 From the [Mutopia Project](https://www.mutopiaproject.org/).
 

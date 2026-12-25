@@ -14,6 +14,7 @@
   <header>
     <button id="status" class="status" type="button"><span class="lamp"></span><span id="statusText">Looking for the organ…</span></button>
     <div class="tools">
+      <button id="keyboard" class="button" type="button">Keyboard</button>
       <button id="help" class="button" type="button">Help</button>
       <button id="add" class="button" type="button">Add music</button>
     </div>
@@ -70,13 +71,35 @@
       <button id="panic" class="button" type="button">Silence a stuck note</button>
     </div>
     <details id="match">
-      <summary>Match the starter songs to this organ</summary>
-      <p>You only do this once. Press each <b>Try it</b> button and listen. If the wrong keyboard sounds, or nothing does, choose another number and try again.</p>
-      <p>No second keyboard or no pedals? Give them the same number as the main keyboard.</p>
-      <div id="parts"></div>
-      <p class="quiet">This only affects the songs that came with the app. Songs you add always play exactly as they were saved.</p>
+      <summary>Set up this organ</summary>
+      <p>You only do this once. The app is made for an organ with 49 pipes.</p>
+      <ol>
+        <li>
+          <label for="channel">Press <b>Try it</b>. If the organ stays quiet, choose the next channel and try again.</label>
+          <div class="choice"><select id="channel"></select><button id="tryChannel" class="button" type="button">Try it</button></div>
+        </li>
+        <li>
+          <label for="low">Press <b>Try it</b> to sound the lowest pipe. If it’s silent, choose a higher note until you hear it. If there are pipes lower than the one you hear, choose a lower note.</label>
+          <div class="choice"><select id="low"></select><button id="tryLow" class="button" type="button">Try it</button></div>
+        </li>
+      </ol>
+      <label class="tick"><input id="fitMine" type="checkbox"> Also fit the songs I add myself to this organ</label>
+      <p class="quiet">Leave this off if your own songs already play correctly. Turn it on if they have missing notes.</p>
     </details>
     <form method="dialog"><button class="button">Close</button></form>
+  </dialog>
+
+  <dialog id="keyboardDialog" aria-labelledby="keyboardTitle">
+    <h2 id="keyboardTitle">Keyboard</h2>
+    <p>Press a key to sound its pipe. The pipe plays for as long as you hold the key down.</p>
+    <p id="keyName" role="status">49 keys, one for each pipe</p>
+    <div class="keybed"><div id="keys"></div></div>
+    <div class="actions">
+      <button id="sweep" class="button" type="button">Play every pipe in turn</button>
+      <button id="allOff" class="button" type="button">Stop all notes</button>
+      <label class="tick"><input id="latch" type="checkbox"> Keep notes on until I press them again</label>
+    </div>
+    <form method="dialog"><button class="button primary">Close keyboard</button></form>
   </dialog>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -86,7 +109,7 @@
     <details open>
       <summary>How do I play a song?</summary>
       <ol>
-        <li>Turn on the organ and pull out the stops you like.</li>
+        <li>Turn on the organ.</li>
         <li>Look at the top left of this window. It should say <b>Organ connected</b> with a green light.</li>
         <li>Click the name of a song. It starts playing right away.</li>
       </ol>
@@ -97,7 +120,7 @@
       <summary>The organ makes no sound</summary>
       <p>Try these one at a time:</p>
       <ol>
-        <li>Is the organ switched on, with at least one stop pulled out?</li>
+        <li>Is the organ switched on, and is the blower running?</li>
         <li>Is the cable from the organ plugged into this computer? Unplug it, count to five, and plug it back in.</li>
         <li>Does the top left of this window say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
         <li>Press the button below. You should hear five notes going up.</li>
@@ -115,14 +138,25 @@
       <summary>A note is stuck and won’t stop</summary>
       <p>Press this button. It lets go of every key on the organ.</p>
       <button class="button" type="button" data-do="panic">Silence a stuck note</button>
-      <p>If it keeps sounding, push in all the stops or turn the organ off and on again.</p>
+      <p>If it keeps sounding, turn the organ off and on again.</p>
     </details>
 
     <details>
-      <summary>Part of the music is missing, or it’s on the wrong keyboard</summary>
-      <p>First check that each keyboard and the pedals have a stop pulled out.</p>
-      <p>If a song that came with the app still sounds wrong, the app needs to know which keyboard is which. That takes a minute and is only done once.</p>
-      <button class="button" type="button" data-do="match">Match the songs to this organ</button>
+      <summary>Some notes are missing from the music</summary>
+      <p>First find out whether it’s the pipe or the song. Open the keyboard and press <b>Play every pipe in turn</b>. You should hear 49 notes going up, one after another. If one is silent, that pipe or its valve needs looking at.</p>
+      <button class="button" type="button" data-do="keyboard">Open the keyboard</button>
+      <p>If every pipe sounds but notes are missing from songs, check the organ settings.</p>
+      <button class="button" type="button" data-do="match">Set up this organ</button>
+    </details>
+
+    <details>
+      <summary>How do I test one pipe?</summary>
+      <ol>
+        <li>Press <b>Keyboard</b> at the top right.</li>
+        <li>Hold down any key on the screen. Its name and pipe number appear above the keys.</li>
+        <li>To keep a note sounding while you walk over to the organ, tick <b>Keep notes on until I press them again</b>.</li>
+        <li>Press <b>Stop all notes</b> when you’re done.</li>
+      </ol>
     </details>
 
     <details>
@@ -144,7 +178,7 @@
 
     <details>
       <summary>Can it play one song after another?</summary>
-      <p>Yes. Tick <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Hymns</b>, <b>Christmas</b> or another button above the list first.</p>
+      <p>Yes. Tick <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Calliope</b>, <b>Hymns</b> or another button above the list first.</p>
     </details>
 
     <details>

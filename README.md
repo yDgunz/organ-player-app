@@ -15,17 +15,18 @@ Open it at **https://ydgunz.github.io/organ-player-app/**
 3. Plug in the organ's USB MIDI cable. Press **Connect to the organ**, then
    **Connect** again in the window, and choose **Allow**.
 4. Press **Play test notes** to check the organ answers.
-5. Match the starter songs to the organ: click the organ status at top left, open
-   **Match the starter songs to this organ**, and use **Try it** to find which
-   channel plays each keyboard and the pedals.
+5. Click the organ status at top left, open **Set up this organ**, and use
+   **Try it** to find the organ's channel and its lowest pipe. It starts out set
+   for 49 pipes from C2 to C6 on channel 1.
 6. Press **Add music** and select all of his own `.mid` files.
 
 With no organ plugged in, songs play through the computer's speaker.
 
 ## Starter songs
 
-68 hymns, carols and classical pieces come with the app. They contain only notes,
-so they never change the organ's stops. See [songs/CREDITS.md](songs/CREDITS.md)
+99 calliope tunes, hymns, carols and classical pieces come with the app. They
+contain only notes, and each is rearranged as it loads to fit the organ's 49
+pipes. See [songs/CREDITS.md](songs/CREDITS.md)
 for sources and terms. To add or change them, edit `tools/songs.json` and follow
 the notes at the top of `tools/build-songs.mjs`.
 
@@ -33,13 +34,16 @@ the notes at the top of `tools/build-songs.mjs`.
 
 The app plays standard MIDI files (`.mid`). Songs kept in Anvil Studio's own
 format need saving from Anvil Studio as MIDI files first. Channels, program
-changes, controllers and SysEx are sent exactly as they are in the file.
+changes, controllers and SysEx are sent exactly as they
+are in the file, unless **Also fit the songs I add myself** is ticked in the
+organ setup.
 
 ## Using it
 
 - **Space** plays or pauses, **Esc** stops.
 - Speed is remembered for each song.
 - **Help**, at the top right, answers the common questions in plain language.
+- **Keyboard**, at the top right, sounds single pipes, or all 49 in turn.
 - If a pipe won't stop: click the organ status at top left, then
   **Silence a stuck note**.
 - Songs are stored on the computer, inside the app. Keep the original files as

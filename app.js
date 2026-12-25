@@ -2,7 +2,8 @@ import { parseMidi, NotMidiError } from './midi.js';
 import { Player } from './player.js';
 import { Organ } from './organ.js';
 import { Pipes } from './pipes.js';
-import { assignChannels } from './notes.js';
+import { Keyboard, noteName } from './keyboard.js';
+import { fitToOrgan, PIPES } from './notes.js';
 import {
   allSongs, saveSong, removeSong, titleFrom,
   starterSongs, setStarterSpeed, hideStarter, showAllStarters, songData,
@@ -11,18 +12,19 @@ import {
 const $ = (id) => document.getElementById(id);
 const GAP_BETWEEN_SONGS = 3000;
 const MINE = 'My songs';
-const GROUPS = [MINE, 'Hymns', 'Christmas', 'Classical'];
-const PARTS = [
-  { name: 'Main keyboard', notes: [60, 64, 67] },
-  { name: 'Second keyboard', notes: [60, 64, 67] },
-  { name: 'Pedals', notes: [36, 40, 43] },
-];
+const GROUPS = [MINE, 'Calliope', 'Hymns', 'Christmas', 'Classical'];
 
 let songs = [];
 let group = null; // null shows every group
 let current = null;
 let latestPick = 0;
-let channels = JSON.parse(localStorage.getItem('organ-channels') || '[0,1,2]');
+
+// How this organ is wired: the MIDI channel it listens on (0-15), its lowest
+// note, and whether to rearrange the owner's own songs to fit as well.
+const setup = {
+  channel: 0, low: 36, fitMine: false,
+  ...JSON.parse(localStorage.getItem('organ-setup') || '{}'),
+};
 let nextTimer = null;
 let dragging = false;
 let wakeLock = null;
@@ -37,6 +39,18 @@ const player = new Player({
   },
 });
 const pipes = new Pipes($('pipes'));
+const keyboard = new Keyboard($('keys'), {
+  onPress: (note) => {
+    organ.send([0x90 | setup.channel, note, 100], performance.now());
+    $('keyName').textContent = `${noteName(note)}, pipe ${note - setup.low + 1} of ${PIPES}`;
+    renderPosition();
+  },
+  onRelease: (note) => {
+    organ.send([0x80 | setup.channel, note, 0], performance.now());
+    renderPosition();
+  },
+  latched: () => $('latch').checked,
+});
 const ticker = new Worker('ticker.js');
 ticker.onmessage = () => {
   player.tick();
@@ -53,7 +67,7 @@ async function select(song) {
   try {
     const parsed = parseMidi(await songData(song));
     if (pick !== latestPick) return false;
-    player.load(song.starter ? assignChannels(parsed, channels) : parsed);
+    player.load(song.starter || setup.fitMine ? fitToOrgan(parsed, setup) : parsed);
   } catch (e) {
     console.error(e);
     toast(`“${song.title}” couldn’t be opened.`);
@@ -133,6 +147,10 @@ function onOrganChange(before, after) {
     player.pause();
     toast(after ? 'The organ is connected. Press Play to go on.' : 'The organ was unplugged, so the song is paused.');
   }
+  if (before?.id !== after?.id) {
+    stopSweep();
+    keyboard.releaseAll();
+  }
   render();
 }
 
@@ -143,7 +161,7 @@ function renderOrgan() {
     ? 'Organ connected'
     : access ? 'Organ not found. Playing through this computer.' : 'Connect to the organ';
   $('organHelp').textContent = port
-    ? 'If the organ stays quiet, check that it’s switched on with a stop pulled, then play the test notes.'
+    ? 'If the organ stays quiet, check that it’s switched on, then play the test notes.'
     : problem === 'unsupported'
       ? 'This browser can’t talk to an organ. Open this app in Chrome.'
       : problem === 'denied'
@@ -156,14 +174,14 @@ function renderOrgan() {
   $('port').replaceChildren(...organ.ports.map((p) => new Option(p.name, p.id, false, p.id === port?.id)));
 }
 
-function playTestNotes(channel = channels[0], notes = [60, 62, 64, 65, 67]) {
+function playTestNotes(notes = [24, 26, 28, 29, 31].map((n) => setup.low + n)) {
   cancelNext();
   player.pause();
   organ.speaker.wake();
   const start = Math.max(performance.now() + 50, player.lastSent + 5);
   notes.forEach((note, i) => {
-    organ.send([0x90 | channel, note, 100], start + i * 400);
-    organ.send([0x80 | channel, note, 0], start + i * 400 + 360);
+    organ.send([0x90 | setup.channel, note, 100], start + i * 400);
+    organ.send([0x80 | setup.channel, note, 0], start + i * 400 + 360);
   });
   player.lastSent = start + notes.length * 400;
   render();
@@ -171,6 +189,8 @@ function playTestNotes(channel = channels[0], notes = [60, 62, 64, 65, 67]) {
 
 function silenceStuckNote() {
   cancelNext();
+  stopSweep();
+  keyboard.releaseAll();
   player.silenceEverything();
   render();
 }
@@ -182,30 +202,52 @@ function openOrganDialog(matching = false) {
   if (matching) $('match').scrollIntoView();
 }
 
-function buildParts() {
-  $('parts').replaceChildren(...PARTS.map(({ name, notes }, i) => {
-    const row = document.createElement('div');
-    const label = document.createElement('label');
-    const choice = document.createElement('select');
-    const tryIt = document.createElement('button');
-    row.className = 'part';
-    label.textContent = name;
-    label.htmlFor = choice.id = `part${i}`;
-    choice.append(...Array.from({ length: 16 }, (_, c) => new Option(`Channel ${c + 1}`, c, false, c === channels[i])));
-    choice.onchange = async () => {
-      channels[i] = Number(choice.value);
-      localStorage.setItem('organ-channels', JSON.stringify(channels));
-      if (current?.starter) await select(current); // pick up the change
-      render();
-    };
-    tryIt.type = 'button';
-    tryIt.className = 'button';
-    tryIt.textContent = 'Try it';
-    tryIt.setAttribute('aria-label', `Try the ${name.toLowerCase()}`);
-    tryIt.onclick = () => playTestNotes(channels[i], notes);
-    row.append(label, choice, tryIt);
-    return row;
-  }));
+function buildSetup() {
+  $('channel').append(...Array.from({ length: 16 }, (_, c) => new Option(`Channel ${c + 1}`, c, false, c === setup.channel)));
+  $('low').append(...Array.from({ length: 37 }, (_, i) => new Option(noteName(24 + i), 24 + i, false, 24 + i === setup.low)));
+  $('fitMine').checked = setup.fitMine;
+  const change = async (values) => {
+    stop();
+    keyboard.releaseAll(); // on the old channel
+    Object.assign(setup, values);
+    localStorage.setItem('organ-setup', JSON.stringify(setup));
+    buildPipes();
+    if (current) await select(current);
+    render();
+  };
+  $('channel').onchange = (e) => change({ channel: Number(e.target.value) });
+  $('low').onchange = (e) => change({ low: Number(e.target.value) });
+  $('fitMine').onchange = (e) => change({ fitMine: e.target.checked });
+  $('tryChannel').onclick = () => playTestNotes();
+  $('tryLow').onclick = () => playTestNotes([setup.low]);
+  buildPipes();
+}
+
+function buildPipes() {
+  pipes.build(setup.low, PIPES);
+  keyboard.build(setup.low, PIPES);
+}
+
+function openKeyboard() {
+  stop();
+  if (!organ.port) organ.speaker.wake();
+  $('keyboardDialog').showModal();
+}
+
+// Sounds each pipe from the lowest to the highest.
+let sweepTimer = null;
+function sweep(note = setup.low) {
+  keyboard.releaseAll();
+  if (note >= setup.low + PIPES) return stopSweep();
+  $('sweep').textContent = 'Stop here';
+  keyboard.press(note);
+  sweepTimer = setTimeout(sweep, 700, note + 1);
+}
+
+function stopSweep() {
+  clearTimeout(sweepTimer);
+  sweepTimer = null;
+  $('sweep').textContent = 'Play every pipe in turn';
 }
 
 // ---- The song list ----
@@ -351,7 +393,7 @@ function renderPosition() {
   if (!dragging) $('seek').value = duration ? (player.position / duration) * 1000 : 0;
   $('elapsed').textContent = clock((($('seek').value / 1000) * duration) / speed);
   $('total').textContent = clock(duration / speed);
-  pipes.show([...player.sounding.values()].map(([, note]) => note));
+  pipes.show([...[...player.sounding.values()].map(([, note]) => note), ...keyboard.down]);
 }
 
 function render() {
@@ -425,11 +467,21 @@ $('keepGoing').checked = localStorage.getItem('keep-going') === 'yes';
 $('keepGoing').onchange = (e) => localStorage.setItem('keep-going', e.target.checked ? 'yes' : 'no');
 
 $('status').onclick = () => openOrganDialog();
+$('keyboard').onclick = openKeyboard;
+$('sweep').onclick = () => {
+  // Stopping leaves nothing sounding, but the name of the last pipe stays up.
+  if (sweepTimer) { stopSweep(); keyboard.releaseAll(); } else sweep();
+};
+$('allOff').onclick = silenceStuckNote;
+$('latch').onchange = () => { stopSweep(); keyboard.releaseAll(); };
+$('keys').addEventListener('pointerdown', stopSweep, true);
+$('keyboardDialog').onclose = () => { stopSweep(); keyboard.releaseAll(); };
 $('help').onclick = () => $('helpDialog').showModal();
 const helpActions = {
   test: () => playTestNotes(),
   panic: silenceStuckNote,
   match: () => { $('helpDialog').close(); openOrganDialog(true); },
+  keyboard: () => { $('helpDialog').close(); openKeyboard(); },
   restore: bringBackStarters,
 };
 for (const button of document.querySelectorAll('[data-do]')) button.onclick = helpActions[button.dataset.do];
@@ -454,14 +506,19 @@ addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
 // Never leave pipes sounding when the window closes.
-addEventListener('pagehide', () => { cancelNext(); player.pause(); });
+addEventListener('pagehide', () => {
+  cancelNext();
+  stopSweep();
+  keyboard.releaseAll();
+  player.pause();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) keepAwake(player.playing || !!nextTimer);
 });
 
 // ---- Start ----
 
-buildParts();
+buildSetup();
 songs = (await allSongs()).map((s) => ({ ...s, group: MINE }));
 render();
 try {
