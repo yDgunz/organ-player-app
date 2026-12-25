@@ -28,7 +28,7 @@
 
   <main>
     <div id="songs"></div>
-    <p id="noMatch" hidden>No songs match. Clear the “Find a song” box to see them all.</p>
+    <p id="noMatch" hidden></p>
   </main>
 
   <footer>
@@ -92,7 +92,7 @@
   <dialog id="keyboardDialog" aria-labelledby="keyboardTitle">
     <h2 id="keyboardTitle">Keyboard</h2>
     <p>Hold a key down to play it. Let go to stop.</p>
-    <div class="playing">
+    <div class="keybar">
       <p id="keyName" role="status">49 keys, one for each pipe</p>
       <fieldset class="switch">
         <legend>Each key plays</legend>
@@ -109,6 +109,25 @@
       <label class="tick"><input id="latch" type="checkbox" autocomplete="off"> <span id="latchText">Keep notes on until I press them again</span></label>
     </div>
     <form method="dialog"><button class="button primary">Close keyboard</button></form>
+  </dialog>
+
+  <dialog id="addToDialog" aria-labelledby="addToTitle">
+    <h2 id="addToTitle"></h2>
+    <div id="addToLists"></div>
+    <form id="addToForm" class="plain">
+      <label for="newName">Make a new playlist called</label>
+      <div class="choice"><input id="newName" type="text" maxlength="60" autocomplete="off"><button class="button">Make it</button></div>
+    </form>
+    <form method="dialog"><button class="button primary">Done</button></form>
+  </dialog>
+
+  <dialog id="nameDialog" aria-labelledby="nameTitle">
+    <h2 id="nameTitle"></h2>
+    <form id="nameForm" class="plain">
+      <label for="nameInput">Name</label>
+      <div class="choice"><input id="nameInput" type="text" maxlength="60" autocomplete="off"><button class="button primary">Save</button></div>
+    </form>
+    <form method="dialog"><button class="button">Cancel</button></form>
   </dialog>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -188,6 +207,21 @@
       </ol>
       <p>Songs need to be MIDI files, with names ending in <b>.mid</b>. In Anvil Studio, save the song as a MIDI file first.</p>
       <p>Keep your original files somewhere safe, as a spare copy.</p>
+    </details>
+
+    <details>
+      <summary>How do I find a song I played before?</summary>
+      <p>Press <b>Recent</b> above the list. The last songs you played are there, with the latest at the top.</p>
+    </details>
+
+    <details>
+      <summary>How do I make a playlist of my favorites?</summary>
+      <ol>
+        <li>Find a song you like and press the <b>+</b> beside it.</li>
+        <li>The first time, press <b>Make it</b> to start a playlist called Favorites. After that, just tick its box.</li>
+        <li>To hear it, press <b>Playlists</b> above the list, click the playlist, then press <b>Play all</b>.</li>
+      </ol>
+      <p>To put the songs in a different order or take one off, open the playlist and press <b>Change</b>. Press <b>Done</b> when you’re finished.</p>
     </details>
 
     <details>

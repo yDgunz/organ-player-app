@@ -42,6 +42,8 @@ organ setup.
 
 - **Space** plays or pauses, **Esc** stops.
 - Speed is remembered for each song.
+- **Recent** lists the last 50 songs played, and **Playlists** holds his own lists.
+  Press **+** beside a song to put it in one.
 - **Help**, at the top right, answers the common questions in plain language.
 - **Keyboard**, at the top right, sounds single pipes, chords, or all 49 pipes
   in turn.

@@ -8,6 +8,10 @@ import {
   allSongs, saveSong, removeSong, titleFrom,
   starterSongs, setStarterSpeed, hideStarter, showAllStarters, songData,
 } from './library.js';
+import {
+  played, recentNames, playlists, playlist, createPlaylist, renamePlaylist,
+  deletePlaylist, putInPlaylist, swapInPlaylist,
+} from './lists.js';
 
 const $ = (id) => document.getElementById(id);
 const GAP_BETWEEN_SONGS = 3000;
@@ -15,8 +19,13 @@ const MINE = 'My songs';
 const GROUPS = [MINE, 'Calliope', 'Hymns', 'Christmas', 'Classical'];
 
 let songs = [];
-let group = null; // null shows every group
+// What the list shows: { kind: 'all' | 'group' | 'recent' | 'playlists' | 'playlist' },
+// with the group's name, the playlist's id, or the names of the recent songs.
+const ALL = { kind: 'all' };
+let view = ALL;
+let editing = false; // the open playlist
 let current = null;
+let source = null; // the view the current song was picked from; Next follows it
 let latestPick = 0;
 
 // How this organ is wired: the MIDI channel it listens on (0-15), its lowest
@@ -92,8 +101,9 @@ async function select(song) {
   return true;
 }
 
-async function playSong(song) {
+async function playSong(song, from = view) {
   if (!song) return;
+  source = from;
   if (!organ.port) organ.speaker.wake(); // must happen during the click itself
   if (await select(song)) play();
   render();
@@ -104,6 +114,7 @@ function play() {
   cancelNext();
   if (!organ.port) organ.speaker.wake();
   player.play();
+  played(current.name);
   render();
 }
 
@@ -122,10 +133,12 @@ const playOrPause = () => {
   render();
 };
 
-// The next song in the list as it's shown on screen.
+// The next song in the list the current one was picked from.
 const following = () => {
-  const list = shownSongs();
-  return list[list.indexOf(current) + 1] || null;
+  if (!current) return songsIn(view)[0] || null;
+  const list = songsIn(source || view);
+  const at = list.indexOf(current);
+  return (at >= 0 && list[at + 1]) || null;
 };
 
 async function songEnded() {
@@ -288,8 +301,8 @@ async function addFiles(files) {
   }
   sortSongs();
   $('search').value = '';
-  if (added) group = MINE;
-  render();
+  if (added) show({ kind: 'group', group: MINE });
+  else render();
   if (added) navigator.storage?.persist?.();
   const parts = [];
   if (added) parts.push(`Added ${added} ${added === 1 ? 'song' : 'songs'}.`);
@@ -328,16 +341,36 @@ async function bringBackStarters() {
   const missing = (await starterSongs()).filter((s) => !songs.some((o) => o.name === s.name));
   songs.push(...missing);
   sortSongs();
-  group = null;
-  render();
+  show(ALL);
   $('helpDialog').close();
   toast(missing.length ? `Brought back ${missing.length} ${missing.length === 1 ? 'song' : 'songs'}.` : 'All the starter songs are already here.');
 }
 
+const named = (names) => {
+  const byName = new Map(songs.map((s) => [s.name, s]));
+  return names.map((n) => byName.get(n)).filter(Boolean);
+};
+
+function songsIn({ kind, group, names, id }) {
+  if (kind === 'group') return songs.filter((s) => s.group === group);
+  if (kind === 'recent') return named(names);
+  if (kind === 'playlist') return named(playlist(id)?.songs || []);
+  return kind === 'all' ? songs : [];
+}
+
 function shownSongs() {
-  const query = $('search').value.trim().toLowerCase();
-  return songs.filter((s) => (!group || s.group === group)
-    && `${s.title} ${s.by || ''}`.toLowerCase().replaceAll('’', "'").includes(query.replaceAll('’', "'")));
+  const query = $('search').value.trim().toLowerCase().replaceAll('’', "'");
+  return songsIn(view).filter((s) =>
+    `${s.title} ${s.by || ''}`.toLowerCase().replaceAll('’', "'").includes(query));
+}
+
+function show(next) {
+  view = next;
+  editing = false;
+  // A search carries over from one kind of music to another, but not into lists.
+  if (!['all', 'group'].includes(next.kind)) $('search').value = '';
+  render();
+  document.querySelector('main').scrollTop = 0;
 }
 
 const make = (tag, className, text) => {
@@ -347,51 +380,192 @@ const make = (tag, className, text) => {
   return e;
 };
 
-function renderSongs() {
-  const present = GROUPS.filter((g) => songs.some((s) => s.group === g));
-  if (group && !present.includes(group)) group = null;
-  $('groups').replaceChildren(...[null, ...present].map((g) => {
-    const button = make('button', '', g || 'All');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', g === group);
-    button.onclick = () => {
-      group = g;
-      render();
-      document.querySelector('main').scrollTop = 0;
-    };
-    return button;
-  }));
-
-  const shown = shownSongs();
-  $('noMatch').hidden = shown.length > 0;
-  $('songs').replaceChildren(...present.flatMap((g) => {
-    const members = shown.filter((s) => s.group === g);
-    if (!members.length) return [];
-    const list = document.createElement('ul');
-    list.append(...members.map(songRow));
-    return group ? [list] : [make('h2', '', g), list];
-  }));
+// `key` lets the button keep the keyboard focus when the list is drawn again.
+function makeButton(className, text, key, onclick) {
+  const button = make('button', className, text);
+  button.type = 'button';
+  button.dataset.key = key;
+  button.onclick = onclick;
+  return button;
 }
 
-function songRow(song) {
+const songCount = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`;
+
+function renderTabs() {
+  const present = GROUPS.filter((g) => songs.some((s) => s.group === g));
+  if (view.kind === 'group' && !present.includes(view.group)) view = ALL;
+  if (view.kind === 'playlist' && !playlist(view.id)) view = { kind: 'playlists' };
+  const tab = (text, pressed, open) => {
+    const button = makeButton('', text, `tab ${text}`, open);
+    button.setAttribute('aria-pressed', pressed);
+    return button;
+  };
+  $('groups').replaceChildren(
+    tab('All', view.kind === 'all', () => show(ALL)),
+    // The order is taken as it stands now, so songs don't jump about as they're
+    // played and Next works its way down.
+    tab('Recent', view.kind === 'recent', () => show({ kind: 'recent', names: recentNames() })),
+    tab('Playlists', view.kind.startsWith('playlist'), () => show({ kind: 'playlists' })),
+    ...present.map((g) => tab(g, view.group === g, () => show({ kind: 'group', group: g }))),
+  );
+}
+
+function renderSongs() {
+  renderTabs();
+  const shown = shownSongs();
+  const list = (rows) => {
+    const ul = document.createElement('ul');
+    ul.append(...rows);
+    return rows.length ? [ul] : [];
+  };
+  let empty = '';
+  let content;
+  if (view.kind === 'playlists') {
+    const all = playlists();
+    if (!all.length) empty = 'You don’t have any playlists yet. Press New playlist to make one.';
+    content = [playlistsBar(), ...list(all.map(playlistRow))];
+  } else if (view.kind === 'all') {
+    content = GROUPS.flatMap((g) => {
+      const rows = shown.filter((s) => s.group === g).map(songRow);
+      return rows.length ? [make('h2', '', g), ...list(rows)] : [];
+    });
+  } else {
+    content = list(shown.map(songRow));
+    if (view.kind === 'playlist') content.unshift(playlistBar());
+  }
+  if (view.kind !== 'playlists' && !shown.length) {
+    empty = songsIn(view).length || view.kind === 'all'
+      ? 'No songs match. Clear the “Find a song” box to see them all.'
+      : view.kind === 'recent'
+        ? 'Songs you play will show up here, with the latest at the top.'
+        : 'This playlist is empty. Find a song you like and press the + beside it.';
+  }
+  $('noMatch').textContent = empty;
+  $('noMatch').hidden = !empty;
+  $('songs').replaceChildren(...content);
+}
+
+function songRow(song, i, all) {
   const li = document.createElement('li');
-  const pick = make('button', 'pick', '');
+  const pick = makeButton('pick', '', `pick ${song.name}`, () => playSong(song));
   pick.append(
     make('span', 'name', song.title),
     make('span', 'by', song.by || ''),
     make('span', 'time', clock(song.duration / (song.speed || 1))),
   );
-  pick.onclick = () => playSong(song);
   li.append(pick);
-  if (song === current) {
+  const isCurrent = song === current;
+  if (isCurrent) {
     li.className = 'current';
     pick.setAttribute('aria-current', 'true');
-    const del = make('button', 'remove', 'Remove');
-    del.setAttribute('aria-label', `Remove ${song.title}`);
-    del.onclick = () => remove(song);
-    li.append(del);
   }
+  const extra = (text, label, onclick, disabled = false) => {
+    const button = makeButton('extra', text, `${label} ${song.name}`, onclick);
+    button.setAttribute('aria-label', `${label} ${song.title}`);
+    button.title = label.replace(/:$/, '');
+    button.disabled = disabled;
+    li.append(button);
+    return button;
+  };
+  if (editing) {
+    const { id } = view;
+    const swapWith = (other) => () => { swapInPlaylist(id, song.name, other.name); render(); };
+    extra('Up', 'Move up:', swapWith(all[i - 1]), i === 0);
+    extra('Down', 'Move down:', swapWith(all[i + 1]), i === all.length - 1);
+    extra('Take off', 'Take off this playlist:', () => { putInPlaylist(id, song.name, false); render(); });
+    return li;
+  }
+  const add = extra('+', 'Add to a playlist:', () => openAddTo(song));
+  if (isCurrent) add.append(make('span', 'words', ' Playlist'));
+  else add.classList.add('plus');
+  // In a playlist this would look like taking the song off just that list.
+  if (isCurrent && ['all', 'group'].includes(view.kind)) extra('Remove', 'Remove from the app:', () => remove(song));
   return li;
+}
+
+// ---- Playlists ----
+
+function bar(title, ...buttons) {
+  const div = make('div', 'bar', '');
+  div.append(make('h2', '', title), ...buttons);
+  return div;
+}
+
+const playlistsBar = () => bar('Playlists', makeButton('button', 'New playlist', 'new', () =>
+  askName('New playlist', playlists().length ? '' : 'Favorites', (title) =>
+    show({ kind: 'playlist', id: createPlaylist(title).id }))));
+
+function playlistRow(p) {
+  const members = named(p.songs);
+  const li = document.createElement('li');
+  const pick = makeButton('pick', '', `list ${p.id}`, () => show({ kind: 'playlist', id: p.id }));
+  pick.append(make('span', 'name', p.title), make('span', 'by', ''), make('span', 'time', songCount(members.length)));
+  li.append(pick);
+  return li;
+}
+
+function playlistBar() {
+  const p = playlist(view.id);
+  const first = songsIn(view)[0];
+  const edit = makeButton('button', editing ? 'Done' : 'Change', 'edit', () => { editing = !editing; $('search').value = ''; render(); });
+  if (editing) {
+    return bar(p.title,
+      makeButton('button', 'Rename', 'rename', () => askName('Rename playlist', p.title, (title) => { renamePlaylist(p.id, title); render(); })),
+      makeButton('button', 'Delete playlist', 'delete', () => {
+        const undo = deletePlaylist(p.id);
+        show({ kind: 'playlists' });
+        toast(`Deleted “${p.title}”.`, 10000, () => { undo(); render(); });
+      }),
+      edit);
+  }
+  const playAll = makeButton('button primary', 'Play all', 'all', () => {
+    setKeepGoing(true);
+    playSong(first);
+  });
+  playAll.disabled = !first;
+  return bar(p.title, playAll, edit);
+}
+
+// Asks for a playlist's name, then hands it to `use`.
+function askName(heading, suggestion, use) {
+  $('nameTitle').textContent = heading;
+  $('nameInput').value = suggestion;
+  $('nameForm').onsubmit = (e) => {
+    e.preventDefault();
+    const title = $('nameInput').value.trim();
+    if (!title) return $('nameInput').focus();
+    $('nameDialog').close();
+    use(title);
+  };
+  $('nameDialog').showModal();
+  $('nameInput').select();
+}
+
+function openAddTo(song) {
+  $('addToTitle').textContent = `Add “${song.title}” to a playlist`;
+  const fill = () => {
+    const all = playlists();
+    $('addToLists').replaceChildren(...all.map((p) => {
+      const label = make('label', 'tick', '');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = p.songs.includes(song.name);
+      box.onchange = () => { putInPlaylist(p.id, song.name, box.checked); render(); };
+      label.append(box, make('span', '', p.title));
+      return label;
+    }));
+    $('newName').value = all.length ? '' : 'Favorites';
+  };
+  $('addToForm').onsubmit = (e) => {
+    e.preventDefault();
+    const title = $('newName').value.trim();
+    if (!title) return $('newName').focus();
+    putInPlaylist(createPlaylist(title).id, song.name, true);
+    fill();
+    render();
+  };
+  fill();
+  $('addToDialog').showModal();
 }
 
 // ---- Screen ----
@@ -426,10 +600,10 @@ function render() {
 }
 
 function renderSongsKeepingFocus() {
-  const buttons = () => [...document.querySelectorAll('#groups button, #songs .pick')];
-  const focused = buttons().indexOf(document.activeElement);
+  const { key } = document.activeElement?.dataset || {};
   renderSongs();
-  if (focused >= 0) buttons()[focused]?.focus({ preventScroll: true });
+  if (!key) return;
+  [...document.querySelectorAll('[data-key]')].find((b) => b.dataset.key === key)?.focus({ preventScroll: true });
 }
 
 // Stop the screen (and with it the Chromebook) going to sleep during a song.
@@ -464,10 +638,13 @@ $('files').onchange = async (e) => {
   await addFiles([...e.target.files]);
   e.target.value = '';
 };
-$('search').oninput = render;
+$('search').oninput = () => {
+  if (view.kind === 'playlists') view = ALL;
+  render();
+};
 $('play').onclick = playOrPause;
 $('stop').onclick = stop;
-$('next').onclick = () => playSong(following());
+$('next').onclick = () => playSong(following(), current ? source || view : view);
 $('slower').onclick = () => changeSpeed(-5);
 $('faster').onclick = () => changeSpeed(5);
 $('seek').oninput = () => { dragging = true; renderPosition(); };
@@ -477,8 +654,12 @@ $('seek').onchange = () => {
   player.seek(($('seek').value / 1000) * player.song.duration);
   render();
 };
+function setKeepGoing(on) {
+  $('keepGoing').checked = on;
+  localStorage.setItem('keep-going', on ? 'yes' : 'no');
+}
 $('keepGoing').checked = localStorage.getItem('keep-going') === 'yes';
-$('keepGoing').onchange = (e) => localStorage.setItem('keep-going', e.target.checked ? 'yes' : 'no');
+$('keepGoing').onchange = (e) => setKeepGoing(e.target.checked);
 
 $('status').onclick = () => openOrganDialog();
 $('keyboard').onclick = openKeyboard;
@@ -557,7 +738,9 @@ if (await organ.alreadyAllowed()) await organ.connect();
 globalThis.launchQueue?.setConsumer(async ({ files }) => {
   if (!files?.length) return;
   const song = await addFiles(await Promise.all(files.map((f) => f.getFile())));
-  if (song && await select(song)) render();
+  if (!song) return;
+  source = view;
+  if (await select(song)) render();
 });
 
 navigator.serviceWorker?.register('sw.js');
