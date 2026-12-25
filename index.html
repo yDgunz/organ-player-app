@@ -91,13 +91,22 @@
 
   <dialog id="keyboardDialog" aria-labelledby="keyboardTitle">
     <h2 id="keyboardTitle">Keyboard</h2>
-    <p>Press a key to sound its pipe. The pipe plays for as long as you hold the key down.</p>
-    <p id="keyName" role="status">49 keys, one for each pipe</p>
+    <p>Hold a key down to play it. Let go to stop.</p>
+    <div class="playing">
+      <p id="keyName" role="status">49 keys, one for each pipe</p>
+      <fieldset class="switch">
+        <legend>Each key plays</legend>
+        <label><input type="radio" name="chord" value="note" autocomplete="off" checked>One note</label>
+        <label><input type="radio" name="chord" value="major" autocomplete="off">Major chord</label>
+        <label><input type="radio" name="chord" value="minor" autocomplete="off">Minor chord</label>
+        <label><input type="radio" name="chord" value="seventh" autocomplete="off">Seventh chord</label>
+      </fieldset>
+    </div>
     <div class="keybed"><div id="keys"></div></div>
     <div class="actions">
       <button id="sweep" class="button" type="button">Play every pipe in turn</button>
       <button id="allOff" class="button" type="button">Stop all notes</button>
-      <label class="tick"><input id="latch" type="checkbox"> Keep notes on until I press them again</label>
+      <label class="tick"><input id="latch" type="checkbox" autocomplete="off"> <span id="latchText">Keep notes on until I press them again</span></label>
     </div>
     <form method="dialog"><button class="button primary">Close keyboard</button></form>
   </dialog>
@@ -157,6 +166,16 @@
         <li>To keep a note sounding while you walk over to the organ, tick <b>Keep notes on until I press them again</b>.</li>
         <li>Press <b>Stop all notes</b> when you’re done.</li>
       </ol>
+    </details>
+
+    <details>
+      <summary>How do I play chords?</summary>
+      <ol>
+        <li>Press <b>Keyboard</b> at the top right.</li>
+        <li>Above the keys, choose <b>Major chord</b>, <b>Minor chord</b> or <b>Seventh chord</b>.</li>
+        <li>Hold down any key. The whole chord plays, and its keys light up.</li>
+      </ol>
+      <p>To make up a chord of your own, choose <b>One note</b>, tick <b>Keep notes on until I press them again</b>, then press each note you want.</p>
     </details>
 
     <details>

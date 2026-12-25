@@ -1,21 +1,34 @@
 // An on-screen keyboard with one key for each pipe.
 
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+export const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const isBlack = (note) => NAMES[note % 12].length > 1;
 export const noteName = (note) => `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
 
+// Notes above the top pipe come down an octave.
+export function chordNotes(root, steps, low, count) {
+  const notes = steps.map((step) => {
+    let note = root + step;
+    while (note >= low + count) note -= 12;
+    return note;
+  });
+  return [...new Set(notes)].sort((a, b) => a - b);
+}
+
 export class Keyboard {
-  // onPress(note) and onRelease(note) make the sound; latched() says whether
-  // notes should stay on until they're pressed again.
-  constructor(element, { onPress, onRelease, latched }) {
-    Object.assign(this, { element, onPress, onRelease, latched });
+  // onPress(note) and onRelease(note) make the sound; onPlay(root, notes) hears
+  // of each key played. latched() says whether notes should stay on until
+  // they're pressed again, and chord() gives the steps each key plays.
+  constructor(element, { onPress, onRelease, onPlay, latched, chord }) {
+    Object.assign(this, { element, onPress, onRelease, onPlay, latched, chord });
     this.keys = new Map();
-    this.down = new Set();
+    this.held = new Map(); // each key being played, and the notes it sounds
+    this.down = new Set(); // every note sounding
   }
 
   build(low, count) {
     this.releaseAll();
     this.keys.clear();
+    Object.assign(this, { low, count });
     const notes = Array.from({ length: count }, (_, i) => low + i);
     const whites = notes.filter((n) => !isBlack(n)).length;
     let white = 0;
@@ -68,28 +81,48 @@ export class Keyboard {
   }
 
   #start(note) {
-    if (this.latched() && this.down.has(note)) this.release(note);
-    else this.press(note);
+    if (!this.latched()) return this.press(note, this.chord());
+    const again = this.held.has(note);
+    if (again) this.release(note);
+    // Chords left on would pile up into a muddle, so a new one takes over.
+    else {
+      if (this.chord().length > 1) this.releaseAll();
+      this.press(note, this.chord());
+    }
   }
 
   #finish(note) {
     if (!this.latched()) this.release(note);
   }
 
-  press(note) {
-    if (this.down.has(note)) return;
-    this.down.add(note);
-    this.keys.get(note)?.setAttribute('aria-pressed', 'true');
-    this.onPress(note);
+  // Plays the note, or a chord built on it from the given steps above it.
+  press(root, steps = [0]) {
+    if (this.held.has(root)) return;
+    const notes = chordNotes(root, steps, this.low, this.count);
+    this.held.set(root, notes);
+    for (const note of notes) {
+      if (this.down.has(note)) continue; // another chord has it on already
+      this.down.add(note);
+      this.keys.get(note).setAttribute('aria-pressed', 'true');
+      this.onPress(note);
+    }
+    this.onPlay(root, notes);
   }
 
-  release(note) {
-    if (!this.down.delete(note)) return;
-    this.keys.get(note)?.setAttribute('aria-pressed', 'false');
-    this.onRelease(note);
+  release(root) {
+    const notes = this.held.get(root);
+    if (!notes) return;
+    this.held.delete(root);
+    const wanted = new Set([...this.held.values()].flat());
+    for (const note of notes) {
+      if (wanted.has(note)) continue;
+      this.down.delete(note);
+      this.keys.get(note).setAttribute('aria-pressed', 'false');
+      this.onRelease(note);
+    }
   }
 
   releaseAll() {
-    for (const note of [...this.down]) this.release(note);
+    for (const root of [...this.held.keys()]) this.release(root);
   }
 }

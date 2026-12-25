@@ -43,7 +43,8 @@ organ setup.
 - **Space** plays or pauses, **Esc** stops.
 - Speed is remembered for each song.
 - **Help**, at the top right, answers the common questions in plain language.
-- **Keyboard**, at the top right, sounds single pipes, or all 49 in turn.
+- **Keyboard**, at the top right, sounds single pipes, chords, or all 49 pipes
+  in turn.
 - If a pipe won't stop: click the organ status at top left, then
   **Silence a stuck note**.
 - Songs are stored on the computer, inside the app. Keep the original files as

@@ -2,7 +2,7 @@ import { parseMidi, NotMidiError } from './midi.js';
 import { Player } from './player.js';
 import { Organ } from './organ.js';
 import { Pipes } from './pipes.js';
-import { Keyboard, noteName } from './keyboard.js';
+import { Keyboard, NAMES, noteName } from './keyboard.js';
 import { fitToOrgan, PIPES } from './notes.js';
 import {
   allSongs, saveSong, removeSong, titleFrom,
@@ -39,17 +39,31 @@ const player = new Player({
   },
 });
 const pipes = new Pipes($('pipes'));
+// What each key plays: its name, and the steps above the key.
+const CHORDS = {
+  note: ['', [0]],
+  major: ['major', [0, 4, 7]],
+  minor: ['minor', [0, 3, 7]],
+  seventh: ['seventh', [0, 4, 7, 10]],
+};
+const chordChoice = () => CHORDS[document.querySelector('input[name=chord]:checked').value];
 const keyboard = new Keyboard($('keys'), {
   onPress: (note) => {
     organ.send([0x90 | setup.channel, note, 100], performance.now());
-    $('keyName').textContent = `${noteName(note)}, pipe ${note - setup.low + 1} of ${PIPES}`;
     renderPosition();
   },
   onRelease: (note) => {
     organ.send([0x80 | setup.channel, note, 0], performance.now());
     renderPosition();
   },
+  onPlay: (root, notes) => {
+    const [name] = chordChoice();
+    $('keyName').textContent = notes.length > 1
+      ? `${NAMES[root % 12]} ${name}: ${notes.map(noteName).join(', ')}`
+      : `${noteName(root)}, pipe ${root - setup.low + 1} of ${PIPES}`;
+  },
   latched: () => $('latch').checked,
+  chord: () => chordChoice()[1],
 });
 const ticker = new Worker('ticker.js');
 ticker.onmessage = () => {
@@ -473,6 +487,15 @@ $('sweep').onclick = () => {
   if (sweepTimer) { stopSweep(); keyboard.releaseAll(); } else sweep();
 };
 $('allOff').onclick = silenceStuckNote;
+for (const choice of document.getElementsByName('chord')) {
+  choice.onchange = () => {
+    stopSweep();
+    keyboard.releaseAll();
+    const chords = chordChoice()[1].length > 1;
+    $('keyName').textContent = chords ? 'Press a key to hear its chord' : '49 keys, one for each pipe';
+    $('latchText').textContent = chords ? 'Keep each chord on until I press another' : 'Keep notes on until I press them again';
+  };
+}
 $('latch').onchange = () => { stopSweep(); keyboard.releaseAll(); };
 $('keys').addEventListener('pointerdown', stopSweep, true);
 $('keyboardDialog').onclose = () => { stopSweep(); keyboard.releaseAll(); };
