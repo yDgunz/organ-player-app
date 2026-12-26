@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Organ Player</title>
   <meta name="description" content="Plays MIDI files on a pipe organ.">
   <meta name="theme-color" content="#2b170e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Organ Player">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="fonts/libre-caslon-text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -70,7 +73,7 @@
           <output id="speed">100%</output>
           <button id="faster" type="button">Faster</button>
         </div>
-        <label class="keep"><input id="keepGoing" type="checkbox"> Keep playing the next song</label>
+        <label class="keep"><input id="nonstop" type="checkbox" aria-label="Play nonstop"> <span><span class="wide">Play </span>nonstop</span></label>
       </div>
     </div>
   </footer>
@@ -122,6 +125,10 @@
         <label><input type="radio" name="chord" value="minor" autocomplete="off">Minor chord</label>
         <label><input type="radio" name="chord" value="seventh" autocomplete="off">Seventh chord</label>
       </fieldset>
+    </div>
+    <div class="shift">
+      <button id="keysDown" class="button" type="button">◂ Lower keys</button>
+      <button id="keysUp" class="button" type="button">Higher keys ▸</button>
     </div>
     <div class="keybed"><div id="keys"></div></div>
     <div class="actions">
@@ -251,14 +258,14 @@
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <h2 id="helpTitle">Help</h2>
-    <p>Click a question to see the answer.</p>
+    <p>Press a question to see the answer.</p>
 
     <details open>
       <summary>How do I play a song?</summary>
       <ol>
         <li>Turn on the organ.</li>
-        <li>Look at the brass plate at the top right. It should say <b>Organ connected</b> with a green light.</li>
-        <li>Click the name of a song. It starts playing right away.</li>
+        <li>Look at the brass plate at the top. It should say <b>Organ connected</b> with a green light.</li>
+        <li>Press the name of a song. It starts playing right away.</li>
       </ol>
       <p>Press <b>Pause</b> to take a break and <b>Play</b> to carry on. Press <b>Stop</b> to finish.</p>
     </details>
@@ -269,7 +276,7 @@
       <ol>
         <li>Is the organ switched on, and is the blower running?</li>
         <li>Is the cable from the organ plugged into this computer? Unplug it, count to five, and plug it back in.</li>
-        <li>Does the brass plate at the top right say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
+        <li>Does the brass plate at the top say <b>Organ connected</b>? If not, click it and press <b>Connect to the organ</b>. If Chrome asks permission, choose <b>Allow</b>.</li>
         <li>Press the button below. You should hear five notes going up.</li>
         <li>Still nothing? Close this app, open it again, and try once more.</li>
       </ol>
@@ -278,7 +285,7 @@
 
     <details>
       <summary>The music comes out of the computer, not the organ</summary>
-      <p>That happens when the app can’t find the organ. Turn the organ on and plug in its cable. The light at the top right turns green when it’s found. Then press <b>Play</b>.</p>
+      <p>That happens when the app can’t find the organ. Turn the organ on and plug in its cable. The light at the top turns green when it’s found. Then press <b>Play</b>.</p>
     </details>
 
     <details>
@@ -364,7 +371,7 @@
       <ol>
         <li>Press <b>Keyboard</b> on the right and press the key for the pipe.</li>
         <li>Under the keys, choose <b>Silent</b> or <b>Out of tune</b>. A dot on the key marks it.</li>
-        <li>To see the whole list, click the brass plate at the top right.</li>
+        <li>To see the whole list, click the brass plate at the top.</li>
       </ol>
       <p>Once a pipe is fixed, press its key again and choose <b>Fine</b>.</p>
     </details>
@@ -398,9 +405,20 @@
     </details>
 
     <details>
-      <summary>Can it play one song after another?</summary>
-      <p>Yes. Turn on <b>Keep playing the next song</b> at the bottom right. To hear only one kind of music, press <b>Calliope</b>, <b>Hymns</b> or another round knob on the left first.</p>
-      <p>For a surprise, press <b>Shuffle</b> above the songs. It plays them all in a mixed-up order.</p>
+      <summary>Can it keep playing by itself?</summary>
+      <p>Yes. Pick the kind of music you want, such as <b>Calliope</b> or one of your playlists, then press <b>Shuffle</b> above the songs. It plays them in a mixed-up order and never runs out: when every song has had a turn, it mixes them again and carries on.</p>
+      <p>To hear them in order instead, turn on <b>Play nonstop</b> at the bottom and pick a song. After the last one it goes back to the first.</p>
+      <p>It plays until you press <b>Stop</b>. Leave the lid open and the charger plugged in.</p>
+    </details>
+
+    <details>
+      <summary>Can I use this on an iPhone?</summary>
+      <p>Yes, to listen, make playlists and practice tuning. An iPhone plays through its own speaker. It can’t play the organ, because Apple’s browsers don’t allow it.</p>
+      <ol>
+        <li>Open this page in Safari and press the <b>Share</b> button, the square with an arrow.</li>
+        <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>. Open the app from there.</li>
+      </ol>
+      <p>Keep the app open while it plays. If the phone locks or you switch to another app, the music may stop. Songs and playlists on the phone are separate from the ones on the computer.</p>
     </details>
 
     <details>

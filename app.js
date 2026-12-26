@@ -18,6 +18,9 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const GAP_BETWEEN_SONGS = 3000;
+// Apple's browsers can't reach MIDI devices, and iPads call themselves Macs.
+const APPLE_TOUCH = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const DEVICE = /iPhone/.test(navigator.userAgent) ? 'iPhone' : APPLE_TOUCH ? 'iPad' : 'computer';
 const MINE = 'My songs';
 const ROLLS = 'Band organ'; // songs from paper rolls, which come in a file of their own
 const GROUPS = [MINE, 'Calliope', ROLLS, 'Hymns', 'Christmas', 'Classical'];
@@ -50,8 +53,11 @@ const organ = new Organ(onOrganChange);
 const player = new Player({
   send: organ.send,
   onEnd: songEnded,
-  onStall: () => {
-    toast('Paused, because the computer went to sleep.');
+  onStall: (gap) => {
+    // A short nap needn't end a nonstop session, but opening the lid next morning
+    // shouldn't set the organ off.
+    if ($('nonstop').checked && gap < 60000) return play();
+    toast(`Paused, because the ${DEVICE} went to sleep. Press Play to carry on.`, 60000);
     render();
   },
 });
@@ -148,20 +154,48 @@ const playOrPause = () => {
   render();
 };
 
-// The next song in the list the current one was picked from.
-const following = () => {
-  if (!current) return songsIn(view)[0] || null;
+// The next song in the list the current one was picked from. Playing nonstop,
+// the list starts over when it runs out.
+const following = (song = current) => {
+  if (!song) return songsIn(view)[0] || null;
   const list = songsIn(source || view);
-  const at = list.indexOf(current);
-  return (at >= 0 && list[at + 1]) || null;
+  const at = list.indexOf(song);
+  return (at >= 0 && list[at + 1]) || ($('nonstop').checked && list[0]) || null;
 };
+
+function shuffled(names) {
+  const mixed = [...names];
+  for (let i = mixed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+  }
+  return mixed;
+}
+
+// The same, but a shuffled list is mixed afresh each time round.
+function advance(song = current) {
+  if (song && source?.shuffled && songsIn(source).at(-1) === song && $('nonstop').checked) {
+    const [first, ...rest] = shuffled(source.names);
+    // Not the song that has just been played again.
+    source = { ...source, names: first === song.name ? [...rest, first] : [first, ...rest] };
+  }
+  return following(song);
+}
 
 async function songEnded() {
   render();
-  const next = $('keepGoing').checked && following();
-  if (next && await select(next)) {
-    nextTimer = setTimeout(play, GAP_BETWEEN_SONGS);
-    render();
+  if (!$('nonstop').checked) return;
+  let song = current;
+  // A song that won't open is passed over, so one bad file doesn't end the music.
+  for (let tries = songsIn(source || view).length; tries > 0; tries--) {
+    song = advance(song);
+    if (!song) return;
+    const pick = latestPick + 1;
+    if (await select(song)) {
+      nextTimer = setTimeout(play, GAP_BETWEEN_SONGS);
+      return render();
+    }
+    if (latestPick !== pick) return; // something else was chosen meanwhile
   }
 }
 
@@ -205,11 +239,15 @@ function renderOrgan() {
   document.body.classList.toggle('ready', !!port);
   $('statusText').textContent = port
     ? 'Organ connected'
-    : access ? 'Organ not found. Playing through this computer.' : 'Connect to the organ';
+    : APPLE_TOUCH && problem === 'unsupported' ? `Playing through this ${DEVICE}`
+      : access ? 'Organ not found. Playing through this computer.' : 'Connect to the organ';
+  $('status').title = $('statusText').textContent; // on a phone only the lamp shows
   $('organHelp').textContent = port
     ? 'If the organ stays quiet, check that it’s switched on, then play the test notes.'
     : problem === 'unsupported'
-      ? 'This browser can’t talk to an organ. Open this app in Chrome.'
+      ? APPLE_TOUCH
+        ? `An ${DEVICE} can’t connect to the organ, because Apple’s browsers don’t allow it. The music plays through the ${DEVICE} instead. To play the organ, open this app in Chrome on the Chromebook.`
+        : 'This browser can’t talk to an organ. Open this app in Chrome.'
       : problem === 'denied'
         ? 'Chrome isn’t allowed to use the organ. Click the icon beside the web address, allow MIDI devices, then press Connect again.'
         : access
@@ -631,6 +669,7 @@ function renderSongs() {
     }
   }
   $('viewTitle').textContent = title;
+  document.body.dataset.view = view.kind;
   $('viewActions').replaceChildren(...actions);
   $('search').parentElement.hidden = editing; // leaves room for the playlist's name
   $('noMatch').textContent = content.length ? '' : whyEmpty();
@@ -638,17 +677,13 @@ function renderSongs() {
   $('songs').replaceChildren(...content);
 }
 
-// Plays everything in the list once, in a random order.
+// Plays everything in the list in a random order, until stopped.
 function shuffleButton(shown) {
   if (shown.length < 2) return [];
   return [makeButton('button', 'Shuffle', 'shuffle', () => {
-    const names = shown.map((s) => s.name);
-    for (let i = names.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [names[i], names[j]] = [names[j], names[i]];
-    }
-    setKeepGoing(true);
-    playSong(named(names)[0], { kind: 'recent', names });
+    const names = shuffled(shown.map((s) => s.name));
+    setNonstop(true);
+    playSong(named(names)[0], { kind: 'recent', names, shuffled: true });
   })];
 }
 
@@ -734,7 +769,7 @@ function playlistActions(shuffle) {
     ];
   }
   const playAll = makeButton('button primary', 'Play all', 'all', () => {
-    setKeepGoing(true);
+    setNonstop(true);
     playSong(first);
   });
   playAll.disabled = !first;
@@ -802,7 +837,7 @@ function renderPosition() {
 
 function render() {
   $('title').textContent = current ? (nextTimer ? `Up next: ${current.title}` : current.title) : 'Pick a song';
-  $('by').textContent = current ? current.by || '' : 'Click any song to hear it.';
+  $('by').textContent = current ? current.by || '' : 'Pick any song to hear it.';
   document.body.classList.toggle('playing', player.playing);
   const pausable = player.playing || !!nextTimer;
   $('playText').textContent = pausable ? 'Pause' : 'Play';
@@ -865,7 +900,10 @@ $('search').oninput = () => {
 };
 $('play').onclick = playOrPause;
 $('stop').onclick = stop;
-$('next').onclick = () => playSong(following(), current ? source || view : view);
+$('next').onclick = () => {
+  const song = advance();
+  playSong(song, current ? source || view : view);
+};
 $('slower').onclick = () => changeSpeed(-5);
 $('faster').onclick = () => changeSpeed(5);
 $('seek').oninput = () => { dragging = true; renderPosition(); };
@@ -875,12 +913,12 @@ $('seek').onchange = () => {
   player.seek(($('seek').value / 1000) * player.song.duration);
   render();
 };
-function setKeepGoing(on) {
-  $('keepGoing').checked = on;
+function setNonstop(on) {
+  $('nonstop').checked = on;
   localStorage.setItem('keep-going', on ? 'yes' : 'no');
 }
-$('keepGoing').checked = localStorage.getItem('keep-going') === 'yes';
-$('keepGoing').onchange = (e) => setKeepGoing(e.target.checked);
+$('nonstop').checked = localStorage.getItem('keep-going') === 'yes';
+$('nonstop').onchange = (e) => { setNonstop(e.target.checked); render(); };
 
 $('status').onclick = () => openOrganDialog();
 $('keyboard').onclick = openKeyboard;
@@ -889,6 +927,9 @@ $('sweep').onclick = () => {
   // Stopping leaves nothing sounding, but the name of the last pipe stays up.
   if (sweepTimer) { stopSweep(); keyboard.releaseAll(); } else sweep();
 };
+for (const [id, way] of [['keysDown', -1], ['keysUp', 1]]) {
+  $(id).onclick = () => document.querySelector('.keybed').scrollBy({ left: way * $('keys').offsetWidth / 4, behavior: 'smooth' });
+}
 $('allOff').onclick = silenceStuckNote;
 $('record').onclick = () => (recorder.on ? finishRecording() : startRecording());
 for (const button of document.querySelectorAll('[data-pipe]')) button.onclick = () => markPipe(button.dataset.pipe);

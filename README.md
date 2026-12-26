@@ -48,7 +48,10 @@ organ setup.
 - Speed is remembered for each song.
 - **Recent** lists the last 50 songs played, and **Playlists** holds his own lists.
   Press **+** beside a song to put it in one.
-- **Shuffle**, above the songs, plays the whole list once in a random order.
+- **Shuffle**, above the songs, plays the list in a random order until stopped,
+  mixing it again each time round. **Play nonstop** does the same in order.
+- On an iPhone the app plays through the phone. Safari has no Web MIDI, so it
+  can't play the organ.
 - **Change**, beside a song he added or recorded, renames it, saves a copy as a
   `.mid` file, or removes it.
 - **Help**, on the right, answers the common questions in plain language.

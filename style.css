@@ -25,10 +25,11 @@ html { font-size: clamp(12.5px, min(1.17vw, 2.5vh), 22px); height: 100%; }
     linear-gradient(#f0d899, #cfa655 45%, #b98d3f 80%, #cda558);
   --ivory-face: radial-gradient(circle at 38% 28%, #fffef8, #fbf5e4 45%, #eadfc4 80%, #d5c6a3);
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 button, input, select { font: inherit; color: inherit; }
-button, summary { cursor: pointer; touch-action: manipulation; }
+button, summary { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 svg .solid { fill: currentColor; stroke-width: .8; }
 :focus-visible { outline: .22rem solid #1d6fd1; outline-offset: .15rem; }
@@ -70,7 +71,7 @@ nav.jamb { grid-area: stops; z-index: 1; }
   background: radial-gradient(circle, #0b0503 56%, #6d4c1e 57%, #e3c072 61%, #94702f 67%, #3d2a10 70%, transparent 71%);
 }
 /* A ninth knob, for the band organ rolls, makes a fifth row */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-height: 451px) {
   #groups:has(.knob:nth-child(9)) .knob { width: 5.15rem; height: 5.15rem; }
   #groups:has(.knob:nth-child(9)) .word { max-width: 4.4rem; font-size: .95rem; line-height: 1; text-align: center; white-space: normal; }
 }
@@ -377,7 +378,7 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
     linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .1)), var(--wood) 0 60% / 40rem auto;
   box-shadow: inset 0 0 0 .1rem #0d0603, 0 .4rem 1rem rgb(0 0 0 / .6);
 }
-#keys { position: relative; min-width: 54rem; height: clamp(9rem, 34vh, 17rem); margin-top: .55rem; background: #0d0603; touch-action: none; user-select: none; }
+#keys { position: relative; min-width: 54rem; height: clamp(9rem, 34vh, 17rem); margin-top: .55rem; background: #0d0603; touch-action: none; -webkit-user-select: none; user-select: none; }
 #keys button { position: absolute; top: 0; border: 0; text-shadow: none; }
 #keys .white {
   height: 100%; padding: 0 0 .7rem; display: flex; align-items: flex-end; justify-content: center; color: #5b4a34; font: 1rem var(--title);
@@ -504,38 +505,119 @@ progress { width: 100%; height: .8rem; margin-bottom: 1rem; accent-color: #d9a44
 }
 
 /* ---- Narrow windows and phones: the panels stack ---- */
-@media (max-width: 860px) {
+.shift { display: none; }
+@media (max-width: 860px), (max-height: 450px) {
   html { font-size: 14.5px; }
-  body { grid-template: "tools" auto "stops" auto "desk" minmax(0, 1fr) "console" auto / minmax(0, 1fr); }
+  body {
+    height: 100dvh; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    grid-template: "tools" auto "stops" auto "pipes" auto "desk" minmax(0, 1fr) "console" auto / minmax(0, 1fr);
+  }
+  input, select { font-size: max(16px, 1.1rem) !important; } /* or an iPhone zooms in on them */
   #pipes, .tablet svg, #songs .by, #songs .words { display: none; }
-  .jamb { padding: .8rem; }
-  .jamb::before { inset: .3rem; }
-  .tools { flex-flow: row wrap; align-items: center; gap: .7rem .8rem; padding-bottom: 1.1rem; }
-  .tablet { flex: 1 1 0; min-height: 3rem; margin: 0 !important; padding: 0 .3rem; justify-content: center; text-align: center; font-size: 1.05rem; }
-  #status { flex: 1 0 100%; min-height: 2.6rem; padding: .3rem .8rem; font-size: 1rem; }
+  .jamb { padding: .55rem; }
+  .jamb::before { display: none; }
+  .tools { flex-flow: row; align-items: stretch; gap: .75rem; padding: calc(.55rem + env(safe-area-inset-top)) .7rem .3rem; }
+  .tablet { flex: 1 1 auto; min-height: 3rem; margin: 0 0 .5rem !important; padding: 0 .3rem; justify-content: center; text-align: center; font-size: 1.05rem; }
+  /* Only the lamp shows. Its words are in the window it opens. */
+  #status { flex: none; width: 3.1rem; min-height: 3rem; margin-bottom: .5rem; padding: 0; justify-content: center; }
+  #statusText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .plate::before, .plate::after { display: none; }
-  #groups { display: flex; gap: .7rem; height: auto; padding: 0 .4rem 1rem; overflow-x: auto; scrollbar-width: none; }
-  .knob { flex: none; }
-  main { padding: .5rem .6rem 0; }
-  .deskbar { flex-wrap: wrap; padding: .5rem .8rem; }
-  .find { flex: 1 1 100%; }
-  #songs .name { flex: 1; }
+  #groups { display: flex; gap: .45rem; height: auto; margin: 0 -.55rem; padding: 0 .7rem .5rem; overflow-x: auto; scrollbar-width: none; }
+  .knob { flex: none; width: 5.3rem; height: 5.3rem; }
+  .knob .word { max-width: 4.6rem; font-size: .92rem; line-height: 1; text-align: center; white-space: normal; }
+  main { padding: .4rem .5rem 0; }
+  .deskbar { flex-wrap: wrap; gap: .5rem; min-height: 0; padding: .45rem .6rem; }
+  .find { flex: 1 1 9rem; }
+  .find svg { top: .8rem; }
+  /* The knob that's lit already says which songs these are. */
+  :is([data-view=all], [data-view=group], [data-view=recent]) #viewTitle { display: none; }
+  .deskbar h2 { flex: 1 1 40%; }
+  [data-view=playlist] .deskbar h2 { flex-basis: 100%; }
+  [data-view=playlist] .find { order: 1; flex-basis: 100%; }
+  :is([data-view=all], [data-view=group], [data-view=recent]) #viewActions { order: 1; }
+  #songs .name { flex: 1; font-size: 1.22rem; line-height: 1.2; }
+  #songs .pick { min-height: 3.2rem; }
   #songs .pick, #songs h3 { padding-left: 1.1rem; }
-  footer { padding: .6rem 1rem .9rem; }
-  .console { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
-  .now { padding: .4rem 1rem; }
-  .knobs { justify-content: center; }
-  .options { align-items: center; }
-  dialog { padding: 1.2rem 1.3rem 0; }
-  #tuneHome .choices { grid-template-columns: 1fr; gap: 1rem; }
-  #tuneHome .tablet { min-height: 4.6rem; padding: .5rem 1rem; }
+  #songs .pick { padding-right: .5rem; }
+  #songs .extra { min-height: 2.8rem; margin-right: .5rem; }
+  #songs .plus { margin-right: .3rem; }
+
+  footer { padding: .5rem .9rem calc(.5rem + env(safe-area-inset-bottom)); }
+  footer, .console { display: flex; }
+  footer { flex-direction: column; gap: .35rem; }
+  .console { display: contents; }
+  .seek { order: 1; gap: .8rem; }
+  .seek span { min-width: 2.5rem; }
+  .now { width: calc(100% - 15.2rem); min-height: 4rem; padding: .3rem .7rem; }
+  .now h1 { font-size: 1.25rem; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .now p { font-size: .95rem; min-height: 0; margin: 0; }
+  .now p:empty { display: none; }
+  .now { display: flex; flex-direction: column; justify-content: center; }
+  .knobs { position: absolute; right: 1.3rem; top: .75rem; height: 4rem; gap: 1.05rem; }
+  .piston { width: 3.7rem; height: 3.7rem; font-size: .85rem; gap: 0; }
+  .piston svg { width: 1.25rem; height: 1.25rem; }
+  .piston.big { width: 4.4rem; height: 4.4rem; font-size: .95rem; }
+  .piston.big svg { width: 1.6rem; height: 1.6rem; }
+  .options { order: 2; flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem; }
+  .speed { gap: .4rem; }
+  .speed button { min-width: 0; padding: 0 .65rem; }
+  .speed output { min-width: 3.6rem; font-size: 1.05rem; }
+  .keep { gap: .6rem; white-space: nowrap; }
+  .keep .wide { display: none; }
+  .keep span { text-transform: capitalize; }
+  .keep input { width: 3.2rem; }
+  .keep input:checked::before { transform: translateX(1.3rem); }
+
+  dialog, #keyboardDialog, #tunerDialog { width: calc(100% - 1.6rem); max-width: 46rem; max-height: calc(100dvh - 1.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 1.2rem 1.3rem 0; }
+  dialog form, #keyboardDialog form, #tunerDialog form { margin: 1rem -1.3rem 0; padding: .7rem 1.3rem; }
+  .shift { display: flex; justify-content: space-between; margin-bottom: .7rem; }
+  #keyName { font-size: 1.35rem; }
+  #keys { min-width: 62rem; }
+  .choice { flex-wrap: wrap; }
+  #tuneHome .choices { grid-template-columns: 1fr; gap: 1rem; margin: 1rem .2rem; }
+  #tuneHome .reports { margin-top: 0; }
+  #tuneHome .tablet { min-height: 4.4rem; padding: .5rem 1rem; }
+  .tuneTo { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
   .dialRow { gap: 1rem; }
   #dial { padding: .7rem .5rem .5rem; }
   #dial text { font-size: 19px; }
   #dial .side { font-size: 17px; }
   .chart { overflow-x: auto; }
   .chart svg { min-width: 40rem; }
-  #tunerDialog { padding: 1.2rem 1.3rem 0; }
-  dialog form { margin: 1rem -1.3rem 0; padding: .8rem 1.3rem; }
+  #toast { top: calc(.8rem + env(safe-area-inset-top)); width: calc(100% - 2rem); justify-content: space-between; }
+}
+/* A tall phone has room for the pipes. */
+@media (max-width: 860px) and (min-height: 740px) {
+  #pipes { display: block; height: 13vw; max-height: 5.5rem; }
+}
+/* A phone on its side: the songs on the left, everything else on the right. */
+@media (max-height: 450px) and (orientation: landscape) {
+  body { grid-template: "stops tools" auto "desk console" minmax(0, 1fr) / minmax(0, 1fr) 23rem; }
+  .jamb { padding-top: max(.45rem, env(safe-area-inset-top)); }
+  .tools { align-items: center; }
+  .knob { width: 4.4rem; height: 4.4rem; }
+  .knob .word { max-width: 3.9rem; font-size: .8rem; }
+  .knob .count { margin-top: .1rem; font-size: .75rem; }
+  .tools { gap: .55rem; }
+  .tablet { font-size: .95rem; }
+  footer { justify-content: space-evenly; gap: 0; }
+  .now { width: 100%; min-height: 0; }
+  .now h1 { -webkit-line-clamp: 1; }
+  .knobs { position: static; order: 2; height: 4.9rem; gap: 1.8rem; justify-content: center; }
+  .options { order: 3; }
+  .options, .speed, .options .keep { gap: .4rem; }
+  .speed button { padding: 0 .4rem; }
+  .speed output { min-width: 3.2rem; font-size: .95rem; }
+  dialog p { margin: .4rem 0; }
+  #tuneHome .choices { grid-template-columns: repeat(3, 1fr); }
+  #tuneHome .reports { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  dialog, #keyboardDialog, #tunerDialog { max-width: 60rem; padding-top: .8rem; }
+  dialog form, #keyboardDialog form, #tunerDialog form { padding-top: .45rem; padding-bottom: .45rem; }
+  #keyboardDialog h2, #keyboardDialog h2 + p { display: none; }
+  .shift { position: absolute; top: .7rem; right: 1.3rem; gap: .6rem; }
+  .shift .button { min-height: 2.6rem; }
+  .keybar { flex-direction: column; align-items: flex-start; margin: 0 0 .7rem; }
+  #keyName { min-height: 2.4rem; }
+  #keys { height: 8.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

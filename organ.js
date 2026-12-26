@@ -9,7 +9,7 @@ export class Organ {
     this.onChange = onChange;
     this.access = null;
     this.port = null;
-    this.problem = null; // 'unsupported' | 'denied'
+    this.problem = navigator.requestMIDIAccess ? null : 'unsupported'; // or 'denied'
     this.speaker = new Speaker();
   }
 
@@ -74,6 +74,8 @@ class Speaker {
   // Browsers only allow sound that starts from a click.
   wake() {
     if (!this.ctx) {
+      // Without this an iPhone stays quiet when its ringer is switched off.
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       this.ctx = new AudioContext();
       this.out = new DynamicsCompressorNode(this.ctx);
       this.out.connect(this.ctx.destination);

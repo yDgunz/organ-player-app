@@ -77,11 +77,12 @@ export class Player {
   tick() {
     if (!this.playing) return;
     const now = this.now();
-    if (now - this.lastTick > STALLED) {
-      this.pos += Math.max(0, this.lastTick - this.anchorTime) * this.speed;
+    const last = this.lastTick;
+    if (now - last > STALLED) {
+      this.pos += Math.max(0, last - this.anchorTime) * this.speed;
       this.playing = false;
       this.silence();
-      this.onStall();
+      this.onStall(now - last);
       return;
     }
     this.lastTick = now;
