@@ -4,7 +4,7 @@
 import { parseMidi } from './midi.js';
 
 const KIND = 'organ-player-backup';
-const SETTINGS = ['organ-setup', 'starter-songs', 'pipe-notes'];
+const SETTINGS = ['organ-setup', 'starter-songs', 'pipe-notes', 'tuning-report', 'practice-report'];
 
 const toBase64 = (buffer) =>
   btoa(Array.from(new Uint8Array(buffer), (c) => String.fromCharCode(c)).join(''));

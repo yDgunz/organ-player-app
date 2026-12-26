@@ -1,6 +1,6 @@
 // Keeps the app working without internet. Change VERSION whenever any file
 // changes, or computers that already have the app won't get the update.
-const VERSION = '10';
+const VERSION = '11';
 const CACHE = `organ-player-${VERSION}`;
 const FILES = [
   './', 'style.css', 'app.js', 'midi.js', 'player.js', 'organ.js', 'library.js', 'ticker.js',

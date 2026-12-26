@@ -13,9 +13,27 @@ const SPEAK = 350; // ms for a pipe to settle
 const FRESH = 2 * 3600 * 1000; // the organ's pitch drifts as the room warms up
 const SAMPLE = [10, 17, 24, 31, 38]; // pipes that show the organ's own pitch
 
+// Where the last report of each kind is kept, by the button that shows it.
+const REPORTS = { lastReal: 'tuning-report', lastPractice: 'practice-report' };
+
 class Stopped extends Error {}
 
 export const aFor = (cents) => (440 * 2 ** (cents / 1200)).toFixed(1);
+
+const sortPipes = ({ cents }) => ({
+  out: cents.flatMap((c, i) => (c !== null && Math.abs(c) > OUT ? [i] : [])),
+  missed: cents.flatMap((c, i) => (c === null ? [i] : [])),
+});
+const whenOf = ({ at }) => new Date(at).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' });
+function summaryOf(report) {
+  const { out, missed } = sortPipes(report);
+  const pipes = (n) => `${n} ${n === 1 ? 'pipe' : 'pipes'}`;
+  return [
+    out.length ? `${pipes(out.length)} to tune.` : 'Every pipe that was heard is in tune.',
+    `${pipes(report.cents.length - out.length - missed.length)} in tune.`,
+    missed.length ? `${pipes(missed.length)} not heard.` : '',
+  ].join(' ').trim();
+}
 
 export class Tuner {
   // send(data) goes to the organ. pipes holds the owner's notes on his pipes:
@@ -30,7 +48,9 @@ export class Tuner {
     $('tuneList').onclick = () => this.tune(this.outOfTune());
     $('tuneAll').onclick = () => this.check();
     $('tuneListen').onclick = () => this.listen();
-    $('tuneLast').onclick = () => { this.report = this.lastReport(); this.showReport(); };
+    for (const [id, key] of Object.entries(REPORTS)) {
+      $(id).onclick = () => { this.stop(); this.report = this.lastReport(key); this.showReport(); };
+    }
     $('tuneBack').onclick = () => { this.stop(); this.home(); };
     $('pipeDown').onclick = () => this.step(-1);
     $('pipeUp').onclick = () => this.step(1);
@@ -39,7 +59,7 @@ export class Tuner {
     const tap = (cents) => () => { $('collar').value = Number($('collar').value) + cents; $('collar').oninput({ target: $('collar') }); };
     $('tapUp').onclick = tap(-1);
     $('tapDown').onclick = tap(1);
-    $('tuneThese').onclick = () => this.tune(this.report.cents.flatMap((c, i) => (c !== null && Math.abs(c) > OUT ? [i] : [])));
+    $('tuneThese').onclick = () => this.tune(sortPipes(this.report).out);
     $('checkAgain').onclick = () => this.check();
     $('printReport').onclick = () => print();
     $('tunerDialog').onclose = () => this.stop();
@@ -61,6 +81,7 @@ export class Tuner {
     if (this.practice?.low !== this.setup.low) {
       this.practice = new PracticeOrgan(this.count, this.setup.low);
       this.practiceMarks = {};
+      this.practiceSince = Date.now();
       delete this.pitch.practice;
     }
     $('tunePractice').checked = !this.connected();
@@ -85,16 +106,20 @@ export class Tuner {
       : this.connected()
         ? 'Put the computer near the pipes. If the organ has more than one stop, pull out just one.'
         : 'The organ isn’t connected, so the notes will come from this computer’s speaker.');
-    $('tuneLast').hidden = !this.lastReport();
+    for (const [id, key] of Object.entries(REPORTS)) {
+      const report = this.lastReport(key);
+      $(id).hidden = !report;
+      if (report) $(id).querySelector('span').textContent = `${whenOf(report)}: ${summaryOf(report)}`;
+    }
     const out = this.outOfTune().length;
     $('tuneList').hidden = !out;
     $('tuneListCount').textContent = out === 1 ? 'the 1 pipe' : `the ${out} pipes`;
     this.show('tuneHome');
   }
 
-  lastReport() {
+  lastReport(key) {
     try {
-      const r = JSON.parse(localStorage.getItem('tuning-report'));
+      const r = JSON.parse(localStorage.getItem(key));
       return r?.cents?.length === this.count ? r : null;
     } catch {
       return null;
@@ -381,7 +406,7 @@ export class Tuner {
         if (Math.abs(c) > OUT) this.mark(pipe, 'tune');
         else if (this.marks[pipe]) this.mark(pipe, '');
       });
-      if (!practising) localStorage.setItem('tuning-report', JSON.stringify(report));
+      localStorage.setItem(practising ? REPORTS.lastPractice : REPORTS.lastReal, JSON.stringify(report));
       this.report = report;
       this.showReport();
     });
@@ -389,17 +414,11 @@ export class Tuner {
 
   showReport() {
     const { report } = this;
-    const out = report.cents.flatMap((c, i) => (c !== null && Math.abs(c) > OUT ? [i] : []));
-    const missed = report.cents.flatMap((c, i) => (c === null ? [i] : []));
-    const pipes = (n) => `${n} ${n === 1 ? 'pipe' : 'pipes'}`;
+    const { out, missed } = sortPipes(report);
     const name = (i) => `Pipe ${i + 1}, ${noteName(report.low + i)}`;
     $('tunerTitle').textContent = report.practice ? 'Tuning report (practice)' : 'Tuning report';
-    $('reportDate').textContent = new Date(report.at).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' });
-    $('reportSummary').textContent = [
-      out.length ? `${pipes(out.length)} to tune.` : 'Every pipe that was heard is in tune.',
-      `${pipes(this.count - out.length - missed.length)} in tune.`,
-      missed.length ? `${pipes(missed.length)} not heard.` : '',
-    ].join(' ');
+    $('reportDate').textContent = whenOf(report);
+    $('reportSummary').textContent = summaryOf(report);
     $('reportPitch').textContent = report.to === '440'
       ? `Measured against A = 440. The organ as a whole plays at A = ${aFor(report.organ)}.`
       : `The organ as a whole plays at A = ${aFor(report.organ)}, and each pipe is compared with that. Pipes go sharp together as the room warms up, so that number changes with the weather.`;
@@ -432,7 +451,9 @@ export class Tuner {
     $('outPart').hidden = !out.length;
     $('missedPart').hidden = !missed.length;
     // Buttons that act on pipes only make sense for the organ the report is about.
-    const same = report.practice === this.practising && report.low === this.setup.low;
+    // The practice organ is a new one each time the app starts.
+    const same = report.practice === this.practising && report.low === this.setup.low
+      && (!report.practice || report.at > this.practiceSince);
     $('tuneThese').hidden = !out.length || !same;
     $('reportMissed').querySelectorAll('button').forEach((b) => { b.hidden = !same; });
     this.show('tuneReport');

@@ -14,7 +14,7 @@ const list = (id, songs) => ({ id, title: id, songs });
 test('a backup brings everything back on a new computer', () => {
   const old = storage({
     playlists: [list('p', ['a.mid', 'starter:x.mid'])], 'recent-songs': ['a.mid'],
-    'organ-setup': { channel: 3, low: 41 }, 'pipe-notes': { 4: 'silent' },
+    'organ-setup': { channel: 3, low: 41 }, 'pipe-notes': { 4: 'silent' }, 'tuning-report': { at: 1, cents: [0, null] },
   });
   const backup = readBackup(makeBackup([song], old));
   const [back] = backup.songs;
@@ -23,7 +23,7 @@ test('a backup brings everything back on a new computer', () => {
     { title: song.title, by: 'Me', speed: 1.1, fit: true, duration: 900 });
   const fresh = storage();
   assert.equal(restoreLists(backup, fresh), 1);
-  for (const key of ['playlists', 'recent-songs', 'organ-setup', 'pipe-notes']) assert.deepEqual(fresh.get(key), old.get(key));
+  for (const key of ['playlists', 'recent-songs', 'organ-setup', 'pipe-notes', 'tuning-report']) assert.deepEqual(fresh.get(key), old.get(key));
   assert.equal(fresh.getItem('starter-songs'), null);
 });
 

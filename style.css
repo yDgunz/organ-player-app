@@ -418,9 +418,12 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
 #tunerDialog .button.primary { color: #fff6e2; }
 #tunerDialog form { display: flex; justify-content: space-between; margin: 0 -1.8rem; padding: .8rem 1.8rem; background: linear-gradient(rgb(0 0 0 / .4), rgb(0 0 0 / .5)), var(--wood) 0 30% / 62rem auto; }
 #tuneHome .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; margin: 1.6rem .3rem; }
+#tuneHome .reports { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 0; }
+#tuneHome .reports:not(:has(:not([hidden]))) { display: none; }
 #tuneHome .tablet { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; min-height: 8rem; margin: 0; padding: 1rem 1.3rem; text-align: left; text-shadow: none; }
 #tuneHome .tablet b { font-weight: normal; font-size: 1.35rem; }
 #tuneHome .tablet span { font: 1.05rem/1.35 system-ui, Roboto, sans-serif; color: var(--quiet); }
+#tuneHome .reports .tablet { min-height: 5rem; padding: .7rem 1.3rem; }
 #tuneHome .actions { gap: .8rem 2.5rem; }
 .dialRow { display: flex; justify-content: center; align-items: stretch; gap: 2.5rem; margin: 1rem 0; }
 #dial {
