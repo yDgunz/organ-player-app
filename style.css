@@ -524,7 +524,7 @@ progress { width: 100%; height: .8rem; margin-bottom: 1rem; accent-color: #d9a44
   .dialRow { gap: 1rem; }
   #dial { padding: .7rem .5rem .5rem; }
   #dial text { font-size: 19px; }
-  #dial .side { font-size: 22px; }
+  #dial .side { font-size: 17px; }
   .chart { overflow-x: auto; }
   .chart svg { min-width: 40rem; }
   #tunerDialog { padding: 1.2rem 1.3rem 0; }
