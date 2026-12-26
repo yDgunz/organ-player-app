@@ -19,7 +19,8 @@ import {
 const $ = (id) => document.getElementById(id);
 const GAP_BETWEEN_SONGS = 3000;
 const MINE = 'My songs';
-const GROUPS = [MINE, 'Calliope', 'Hymns', 'Christmas', 'Classical'];
+const ROLLS = 'Band organ'; // songs from paper rolls, which come in a file of their own
+const GROUPS = [MINE, 'Calliope', ROLLS, 'Hymns', 'Christmas', 'Classical'];
 
 let songs = [];
 // What the list shows: { kind: 'all' | 'group' | 'recent' | 'playlists' | 'playlist' },
@@ -494,6 +495,7 @@ async function restoreBackup(file) {
   if (!backup) return toast(`“${file.name}” isn’t a backup from this app.`);
   stop();
   const missing = backup.songs.filter((s) => !songs.some((o) => o.name === s.name));
+  if (missing.length > 50) toast(`Adding ${missing.length} songs. This may take a minute…`, 60000);
   for (const song of missing) await saveSong(song);
   const lists = restoreLists(backup, localStorage);
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -596,7 +598,7 @@ function renderKnobs() {
     // played and Next works its way down.
     knob('Recent', recent.length, view.kind === 'recent', () => show({ kind: 'recent', names: recentNames() })),
     knob('Playlists', playlists().length, view.kind.startsWith('playlist'), () => show({ kind: 'playlists' })),
-    ...GROUPS.map((g) => knob(g, songs.filter((s) => s.group === g).length, view.group === g,
+    ...GROUPS.filter((g) => g !== ROLLS || songs.some((s) => s.group === g)).map((g) => knob(g, songs.filter((s) => s.group === g).length, view.group === g,
       () => show({ kind: 'group', group: g }))),
   );
 }
@@ -965,7 +967,7 @@ document.addEventListener('visibilitychange', () => {
 // ---- Start ----
 
 buildSetup();
-songs = (await allSongs()).map((s) => ({ ...s, group: MINE }));
+songs = (await allSongs()).map((s) => ({ ...s, group: s.group === ROLLS ? ROLLS : MINE }));
 render();
 try {
   songs.push(...await starterSongs());

@@ -18,7 +18,7 @@ export function makeBackup(songs, storage) {
   const stored = (key, empty) => JSON.parse(storage.getItem(key) || empty);
   return JSON.stringify({
     kind: KIND,
-    songs: songs.map(({ name, title, by, speed, fit, data }) => ({ name, title, by, speed, fit, data: toBase64(data) })),
+    songs: songs.map(({ name, title, by, group, speed, fit, data }) => ({ name, title, by, group, speed, fit, data: toBase64(data) })),
     playlists: stored('playlists', '[]'),
     recent: stored('recent-songs', '[]'),
     settings: Object.fromEntries(SETTINGS.map((key) => [key, stored(key, 'null')])),
@@ -40,7 +40,7 @@ export function readBackup(text) {
       const data = fromBase64(s.data);
       if (typeof s.name !== 'string' || typeof s.title !== 'string') return [];
       const speed = s.speed >= 0.5 && s.speed <= 1.5 ? s.speed : 1;
-      return [{ name: s.name, title: s.title, by: String(s.by || ''), speed, fit: !!s.fit, data, duration: parseMidi(data).duration }];
+      return [{ name: s.name, title: s.title, by: String(s.by || ''), group: String(s.group || ''), speed, fit: !!s.fit, data, duration: parseMidi(data).duration }];
     } catch {
       return [];
     }

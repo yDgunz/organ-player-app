@@ -127,3 +127,28 @@ From the [Mutopia Project](https://www.mutopiaproject.org/).
 | A Breeze from Alabama | Scott Joplin | Daniel Škarda | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2013/03/03-485 |
 | St. Louis Rag | Tom Turpin | Stan Sanderson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-369 |
 | Harlem Rag | Tom Turpin | Stan Sanderson | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-443 |
+| Elite Syncopations | Scott Joplin | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/09/19-1540 |
+| Something Doing | Scott Joplin and Scott Hayden | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/09/19-1541 |
+| Wall Street Rag | Scott Joplin | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/09/19-1543 |
+| Bethena, a Concert Waltz | Scott Joplin | Magnus Lewis-Smith | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/03/25-463 |
+| Eugenia | Scott Joplin | Jefferson dos Santos Felix | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2004/11/15-496 |
+| Magnetic Rag | Scott Joplin | Kurt Holtrop | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/09/08-441 |
+| Original Rags | Scott Joplin | Tom Harke | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2013/01/08-345 |
+| Search-Light Rag | Scott Joplin | Chris Sawer | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2014/02/25-275 |
+| Solace | Scott Joplin | Magnus Lewis-Smith | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/25-482 |
+| Sugar Cane | Scott Joplin | Daniel Škarda | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-467 |
+| Hail to the Spirit of Liberty | John Philip Sousa | Benjamin Bloomfield | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2005/10/17-608 |
+| Transit of Venus March | John Philip Sousa | George Macon | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2008/05/13-1410 |
+| Marche aux Flambeaux (Torchlight March) | Frederick Scotson Clark | J. Hahn | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/10/16-851 |
+| March of the Wooden Soldiers | Pyotr Ilyich Tchaikovsky | Anonymous | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-1806 |
+| March of the Dwarfs | Edvard Grieg | Anonymous | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/06/14-2014 |
+| Soldiers’ March | Robert Schumann | Philippe Hézaine | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Mutopia-2007/02/11-650 |
+| The Happy Farmer | Robert Schumann | Philippe Hézaine | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Mutopia-2007/02/11-659 |
+| The Countess of Farnham’s Waltz | Paolo Spagnoletti | Martin Usher | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/02/25-682 |
+| La Dorset (Lancers Quadrille) | Paolo Spagnoletti | Martin Usher | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/02/25-677 |
+| Les Lanciers (Lancers Quadrille) | Felix Yaniewicz | Martin Usher | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/02/25-681 |
+| La Native (Lancers Quadrille) | Anonymous | Martin Usher | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/02/25-679 |
+| Les Grâces (Lancers Quadrille) | Anonymous | Martin Usher | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/02/25-680 |
+| Minute Waltz | Frédéric Chopin | Magnus Lewis-Smith | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2015/01/17-483 |
+| Waltz in G | Johannes Brahms | John Mamoun | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2017/01/22-2164 |
+| Waltz in A-flat | Johannes Brahms | Brian D. Rude | [public domain (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) | Mutopia-2006/07/30-794 |

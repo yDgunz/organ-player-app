@@ -19,8 +19,8 @@ test('a backup brings everything back on a new computer', () => {
   const backup = readBackup(makeBackup([song], old));
   const [back] = backup.songs;
   assert.deepEqual(new Uint8Array(back.data), new Uint8Array(data));
-  assert.deepEqual({ title: back.title, by: back.by, speed: back.speed, fit: back.fit, duration: Math.round(back.duration) },
-    { title: song.title, by: 'Me', speed: 1.1, fit: true, duration: 900 });
+  assert.deepEqual({ title: back.title, by: back.by, group: back.group, speed: back.speed, fit: back.fit, duration: Math.round(back.duration) },
+    { title: song.title, by: 'Me', group: 'My songs', speed: 1.1, fit: true, duration: 900 });
   const fresh = storage();
   assert.equal(restoreLists(backup, fresh), 1);
   for (const key of ['playlists', 'recent-songs', 'organ-setup', 'pipe-notes', 'tuning-report']) assert.deepEqual(fresh.get(key), old.get(key));
