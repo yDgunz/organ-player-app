@@ -5,6 +5,7 @@ import { Player } from './player.js';
 import { Organ } from './organ.js';
 import { Pipes } from './pipes.js';
 import { Keyboard, NAMES, noteName } from './keyboard.js';
+import { Tuner } from './tuner.js';
 import { fitToOrgan, PIPES } from './notes.js';
 import {
   allSongs, saveSong, removeSong, titleFrom,
@@ -190,6 +191,10 @@ function onOrganChange(before, after) {
   if (before?.id !== after?.id) {
     stopSweep();
     keyboard.releaseAll();
+    if (tuner.active && !tuner.practising) {
+      tuner.stop();
+      tuner.home(after ? 'The organ is connected. You can start again.' : 'The organ was unplugged.');
+    }
   }
   render();
 }
@@ -289,14 +294,17 @@ function renderPipeNotes() {
   for (const button of document.querySelectorAll('[data-pipe]')) button.setAttribute('aria-pressed', button.dataset.pipe === now);
 }
 
-function markPipe(state) {
-  stopSweep(); // so that it's clear which pipe is meant
-  keyboard.releaseAll();
-  const pipe = lastPipe - setup.low;
+function notePipe(pipe, state) {
   if (state) pipeNotes[pipe] = state;
   else delete pipeNotes[pipe];
   localStorage.setItem('pipe-notes', JSON.stringify(pipeNotes));
   renderPipeNotes();
+}
+
+function markPipe(state) {
+  stopSweep(); // so that it's clear which pipe is meant
+  keyboard.releaseAll();
+  notePipe(lastPipe - setup.low, state);
 }
 
 const pipeList = () => Object.entries(pipeNotes)
@@ -307,6 +315,23 @@ function renderPipeList() {
   $('pipeList').hidden = !lines.length;
   $('pipeListItems').replaceChildren(...lines.map((line) => make('li', '', line)));
   $('copyPipes').textContent = 'Copy this list';
+}
+
+// ---- Tuning ----
+
+const tuner = new Tuner({
+  count: PIPES,
+  setup,
+  connected: () => !!organ.port,
+  send: (data) => organ.send(data, performance.now()),
+  pipes: { get: () => pipeNotes, mark: notePipe },
+  onActive: () => keepAwake(busy()),
+});
+
+function openTuner() {
+  stop();
+  if (!organ.port) organ.speaker.wake();
+  tuner.open();
 }
 
 // ---- Recording ----
@@ -787,7 +812,7 @@ function render() {
   renderPosition();
   renderOrgan();
   ticker.postMessage(player.playing);
-  keepAwake(player.playing || !!nextTimer);
+  keepAwake(busy());
 }
 
 function renderSongsKeepingFocus() {
@@ -796,6 +821,8 @@ function renderSongsKeepingFocus() {
   if (!key) return;
   [...document.querySelectorAll('[data-key]')].find((b) => b.dataset.key === key)?.focus({ preventScroll: true });
 }
+
+const busy = () => player.playing || !!nextTimer || tuner.active;
 
 // Stop the screen (and with it the Chromebook) going to sleep during a song.
 async function keepAwake(on) {
@@ -806,7 +833,7 @@ async function keepAwake(on) {
     try {
       const lock = await navigator.wakeLock.request('screen');
       lock.onrelease = () => { if (wakeLock === lock) wakeLock = null; };
-      if (player.playing || nextTimer) wakeLock = lock;
+      if (busy()) wakeLock = lock;
       else lock.release();
     } catch { /* low battery: play on without it */ }
   }
@@ -855,6 +882,7 @@ $('keepGoing').onchange = (e) => setKeepGoing(e.target.checked);
 
 $('status').onclick = () => openOrganDialog();
 $('keyboard').onclick = openKeyboard;
+$('tuning').onclick = openTuner;
 $('sweep').onclick = () => {
   // Stopping leaves nothing sounding, but the name of the last pipe stays up.
   if (sweepTimer) { stopSweep(); keyboard.releaseAll(); } else sweep();
@@ -879,16 +907,22 @@ for (const choice of document.getElementsByName('chord')) {
 }
 $('latch').onchange = () => { stopSweep(); keyboard.releaseAll(); };
 $('keys').addEventListener('pointerdown', stopSweep, true);
-$('keyboardDialog').onclose = async () => {
+// Songs go round silent pipes, and one may have been marked.
+const refit = async () => {
+  if (current && !player.playing && !nextTimer && await select(current)) render();
+};
+$('keyboardDialog').onclose = () => {
   stopSweep();
   if (recorder.on) return finishRecording();
   keyboard.releaseAll();
-  if (current && !player.playing && !nextTimer && await select(current)) render(); // a pipe may have been marked
+  refit();
 };
+$('tunerDialog').addEventListener('close', refit);
 $('help').onclick = () => $('helpDialog').showModal();
 const helpActions = {
   test: () => playTestNotes(),
   panic: silenceStuckNote,
+  tuning: () => { $('helpDialog').close(); openTuner(); },
   match: () => { $('helpDialog').close(); openOrganDialog(true); },
   keyboard: () => { $('helpDialog').close(); openKeyboard(); },
   restore: bringBackStarters,
@@ -920,11 +954,12 @@ addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfe
 addEventListener('pagehide', () => {
   cancelNext();
   stopSweep();
+  tuner.stop();
   keyboard.releaseAll();
   player.pause();
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) keepAwake(player.playing || !!nextTimer);
+  if (!document.hidden) keepAwake(busy());
 });
 
 // ---- Start ----

@@ -50,6 +50,10 @@ organ setup.
 - **Help**, on the right, answers the common questions in plain language.
 - **Keyboard**, on the right, sounds single pipes, chords, or all 49 pipes
   in turn. **Record** there saves what's played on the screen's keys as a song.
+- **Tuning**, on the right, plays pipes and listens with the microphone.
+  **Tune one pipe** shows how flat or sharp it is, **Check all pipes** makes a
+  report to print, and **Just listen** turns a phone into a dial beside the pipe.
+  **Practice, without the organ** does all that on a make-believe organ.
 - After sounding a pipe, mark it **Silent** or **Out of tune**. Fitted songs play
   a silent pipe's notes an octave away, and the brass plate shows the whole list.
 - If a pipe won't stop: click the brass plate at top right, then
@@ -59,6 +63,14 @@ organ setup.
   saves everything in one file. Putting it back only adds what's missing.
 - New versions download by themselves, and the app offers **Update now** when no
   song is playing.
+
+## How tuning works
+
+`pitch.js` finds a pipe's pitch from all the overtones it can hear, so low pipes
+work on small microphones. In tests with made-up pipe sounds it's within about a
+cent; that isn't a promise about a real room. By default pipes are compared with
+the middle pitch of the whole organ, not A = 440, because they all go sharp
+together as the room warms. Sound is analysed as it arrives and never stored.
 
 ## Development
 

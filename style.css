@@ -409,6 +409,92 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
 #pipeList ul { margin: 0 0 .8rem; padding-left: 1.3em; }
 #pipeList .button { margin-bottom: 1.1rem; }
 
+/* ---- Tuning ---- */
+#tunerDialog {
+  width: min(70rem, calc(100% - 2rem)); padding: 1.3rem 1.8rem 0; color: var(--ivory); text-shadow: 0 .1rem .2rem #000;
+  background: linear-gradient(rgb(255 205 150 / .14), rgb(0 0 0 / .3)), var(--wood) 0 0 / 62rem auto;
+}
+#tunerDialog .button, #tunerDialog select, #tunerDialog input[type=number] { color: var(--ink); text-shadow: none; }
+#tunerDialog .button.primary { color: #fff6e2; }
+#tunerDialog form { display: flex; justify-content: space-between; margin: 0 -1.8rem; padding: .8rem 1.8rem; background: linear-gradient(rgb(0 0 0 / .4), rgb(0 0 0 / .5)), var(--wood) 0 30% / 62rem auto; }
+#tuneHome .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; margin: 1.6rem .3rem; }
+#tuneHome .tablet { flex-direction: column; align-items: flex-start; justify-content: center; gap: .4rem; min-height: 8rem; margin: 0; padding: 1rem 1.3rem; text-align: left; text-shadow: none; }
+#tuneHome .tablet b { font-weight: normal; font-size: 1.35rem; }
+#tuneHome .tablet span { font: 1.05rem/1.35 system-ui, Roboto, sans-serif; color: var(--quiet); }
+#tuneHome .actions { gap: .8rem 2.5rem; }
+.dialRow { display: flex; justify-content: center; align-items: stretch; gap: 2.5rem; margin: 1rem 0; }
+#dial {
+  flex: 0 1 34rem; min-width: 0; padding: .7rem 1.4rem .5rem; text-align: center; color: #2b1a08; text-shadow: none; border-radius: .5rem;
+  background: radial-gradient(circle at 50% 90%, #fffdf2, #f3e8ca 75%, #dccb9e); transition: background .2s;
+  box-shadow: 0 0 0 .1rem #1a0d06, 0 0 0 .45rem #c79f54, 0 0 0 .55rem #f3dfa8, 0 0 0 .65rem #4e3514, inset 0 .3rem .8rem rgb(80 50 10 / .45);
+}
+#dial.good { background: radial-gradient(circle at 50% 90%, #f4ffe9, #cfeab4 75%, #a5cb84); }
+#dial svg { display: block; width: 100%; height: auto; max-height: 25vh; stroke: none; }
+#dial path { stroke: #2b1a08; stroke-width: 2.5; fill: none; }
+#dial text { font: 17px var(--title); fill: #4a3010; text-anchor: middle; }
+#dial .side { font-size: 21px; }
+#dial .zone { stroke: #4b8a35; stroke-width: 14; }
+#dial .hub { fill: #a97b2f; stroke: #4e3514; stroke-width: 2; }
+#dial #needle { fill: #8a1c22; stroke: none; transform-origin: 200px 200px; transition: transform .16s ease-out; }
+#dial.idle #needle { opacity: .35; }
+#dialNote { min-height: 2.1rem; margin: 0; font: 1.6rem/1.3 var(--title); }
+#dialCents { min-height: 2.9rem; margin: .1rem 0 0; font: 2.1rem/1.35 var(--title); }
+#dialHint { min-height: 1.8rem; margin: 1.3rem 0 .1rem; text-align: center; font: 1.35rem/1.35 var(--title); color: #ffdf97; }
+#dialPitch { min-height: 1.6rem; margin: 0; text-align: center; }
+#tuneDial .actions { justify-content: center; margin: .8rem 0 1rem; }
+#listenPitch { width: 7rem; min-height: 2.9rem; padding: 0 .6rem; border: .1rem solid #8f7747; border-radius: .4rem; background: #fffdf6; }
+/* A practice pipe, with a brass collar that slides */
+#practicePipe { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .6rem; }
+#collar { flex: 1; width: 5rem; min-height: 9rem; margin: 0; appearance: none; writing-mode: vertical-lr; background: none; cursor: grab; }
+#collar::-webkit-slider-runnable-track {
+  width: 3rem; margin: 0 1rem; border-radius: .25rem;
+  background: linear-gradient(90deg, #4f4b46, #d9d5cc 30%, #fbf9f4 42%, #a9a49a 65%, #55504a); box-shadow: 0 0 0 .08rem #1a0d06, 0 .4rem .7rem rgb(0 0 0 / .7);
+}
+#collar::-webkit-slider-thumb {
+  appearance: none; width: 3.7rem; height: 1.7rem; margin-left: -.35rem; border-radius: .2rem;
+  background: linear-gradient(90deg, #6d4c16, #f0d07c 30%, #fff1bd 42%, #c1923c 65%, #6d4c16); box-shadow: 0 0 0 .08rem #1a0d06, 0 .2rem .35rem rgb(0 0 0 / .7);
+}
+#checkNow { font: 1.6rem/1.3 var(--title); color: #ffdf97; }
+progress { width: 100%; height: .8rem; margin-bottom: 1rem; accent-color: #d9a441; }
+.sheet { margin-bottom: 1.2rem; padding: 1rem 1.4rem; color: var(--ink); text-shadow: none; background: var(--paper); border-radius: .3rem; box-shadow: 0 0 0 .1rem #1a0d06, 0 .4rem 1rem rgb(0 0 0 / .6); }
+#tuneReport { margin-top: .8rem; }
+.sheet h3 { margin: 1.3rem 0 .3rem; font: 1.35rem/1.3 var(--title); }
+#reportDate { margin: 0; color: var(--quiet); }
+#reportSummary { margin: .1rem 0 .8rem; font: 1.5rem/1.35 var(--title); }
+.chart { position: relative; min-height: 6rem; }
+.chart svg { display: block; width: 100%; height: auto; stroke: none; }
+.chart text { font: 14px system-ui, Roboto, sans-serif; fill: var(--quiet); }
+.chart .grid { stroke: #e2d6ba; }
+.chart .zero { stroke: #8f7747; }
+.chart .band { fill: rgb(75 138 53 / .12); }
+.chart .fine { fill: #9a8f7c; }
+.chart .sharp { fill: #b3421c; }
+.chart .flat { fill: #2a62a5; }
+.chart .missed { stroke: var(--ink); stroke-width: 2.5; }
+.chart .hit { fill: transparent; }
+.chart .pipeBar:hover .hit { fill: rgb(90 60 20 / .1); }
+.chart .tip { position: absolute; top: -.6rem; margin: 0; padding: .3rem .8rem; transform: translateX(-50%); white-space: nowrap; pointer-events: none; color: var(--ivory); background: var(--walnut); border-radius: .3rem; }
+.sheet table { border-collapse: collapse; }
+.sheet td { padding: .3rem 2rem .3rem 0; border-bottom: .07rem solid var(--line); }
+.sheet .all { display: block; }
+.sheet .all tbody { display: block; columns: 16rem; column-gap: 2rem; }
+.sheet .all tr { break-inside: avoid; display: flex; justify-content: space-between; border-bottom: .07rem solid var(--line); }
+.sheet .all td { border: 0; padding-right: 0; }
+#reportMissed { margin: 0; padding: 0; list-style: none; }
+#reportMissed li { margin: .5rem 0; }
+
+@media print {
+  html { font-size: 10pt; }
+  html, body { height: auto !important; display: block !important; overflow: visible !important; background: #fff !important; }
+  body > :not(#tunerDialog) { display: none !important; }
+  dialog::backdrop { display: none; }
+  #tunerDialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; color: #000; background: none; box-shadow: none; text-shadow: none; }
+  #tunerDialog form, #tunerDialog .button, .tip { display: none !important; }
+  .sheet { padding: 0; box-shadow: none; background: none; }
+  .chart { print-color-adjust: exact; }
+  tr, .chart { break-inside: avoid; }
+}
+
 /* ---- Narrow windows and phones: the panels stack ---- */
 @media (max-width: 860px) {
   html { font-size: 14.5px; }
@@ -416,9 +502,9 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
   #pipes, .tablet svg, #songs .by, #songs .words { display: none; }
   .jamb { padding: .8rem; }
   .jamb::before { inset: .3rem; }
-  .tools { flex-direction: row; align-items: center; gap: .8rem; padding-bottom: 1.1rem; }
+  .tools { flex-flow: row wrap; align-items: center; gap: .7rem .8rem; padding-bottom: 1.1rem; }
   .tablet { flex: 1 1 0; min-height: 3rem; margin: 0 !important; padding: 0 .3rem; justify-content: center; text-align: center; font-size: 1.05rem; }
-  #status { min-height: 3.2rem; padding: .3rem .8rem; font-size: 1rem; }
+  #status { flex: 1 0 100%; min-height: 2.6rem; padding: .3rem .8rem; font-size: 1rem; }
   .plate::before, .plate::after { display: none; }
   #groups { display: flex; gap: .7rem; height: auto; padding: 0 .4rem 1rem; overflow-x: auto; scrollbar-width: none; }
   .knob { flex: none; }
@@ -433,6 +519,15 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
   .knobs { justify-content: center; }
   .options { align-items: center; }
   dialog { padding: 1.2rem 1.3rem 0; }
+  #tuneHome .choices { grid-template-columns: 1fr; gap: 1rem; }
+  #tuneHome .tablet { min-height: 4.6rem; padding: .5rem 1rem; }
+  .dialRow { gap: 1rem; }
+  #dial { padding: .7rem .5rem .5rem; }
+  #dial text { font-size: 19px; }
+  #dial .side { font-size: 22px; }
+  .chart { overflow-x: auto; }
+  .chart svg { min-width: 40rem; }
+  #tunerDialog { padding: 1.2rem 1.3rem 0; }
   dialog form { margin: 1rem -1.3rem 0; padding: .8rem 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
