@@ -346,6 +346,13 @@ kbd { padding: .05rem .5rem; border: .1rem solid #8f7747; border-bottom-width: .
 .tick { display: flex; align-items: center; gap: .8rem; min-height: 2.9rem; cursor: pointer; }
 .tick input { flex: none; width: 1.7rem; height: 1.7rem; margin: 0; accent-color: var(--wine); }
 
+#fitSongs { max-height: 15rem; margin: .8rem 0; overflow-y: auto; }
+#fitSongs .tick { padding: .35rem 0; }
+#fitSongs b { display: block; font: 1.25rem/1.25 var(--title); }
+#fitForm { display: flex; flex-wrap: wrap; gap: .6rem; }
+#adjustPart { margin-top: 1rem; }
+#adjustPart p { margin: 0; }
+
 /* ---- The on-screen keyboard: a manual between wooden cheeks ---- */
 #keyboardDialog {
   width: min(84rem, calc(100% - 2rem)); padding: 1.3rem 1.8rem 0; color: var(--ivory); text-shadow: 0 .1rem .2rem #000;

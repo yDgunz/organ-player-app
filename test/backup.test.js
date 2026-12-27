@@ -8,7 +8,7 @@ const storage = (values = {}) => {
   return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), get: (k) => JSON.parse(map.get(k)) };
 };
 const data = writeMidi([{ time: 0, data: [0x90, 60, 100] }, { time: 900, data: [0x80, 60, 0] }]).buffer;
-const song = { name: 'a.mid', title: 'Tune “é”', by: 'Me', speed: 1.1, fit: true, group: 'My songs', data, duration: 900 };
+const song = { name: 'a.mid', title: 'Tune “é”', by: 'Me', speed: 1.1, fit: true, adjust: false, group: 'My songs', data, duration: 900 };
 const list = (id, songs) => ({ id, title: id, songs });
 
 test('a backup brings everything back on a new computer', () => {
@@ -19,8 +19,8 @@ test('a backup brings everything back on a new computer', () => {
   const backup = readBackup(makeBackup([song], old));
   const [back] = backup.songs;
   assert.deepEqual(new Uint8Array(back.data), new Uint8Array(data));
-  assert.deepEqual({ title: back.title, by: back.by, group: back.group, speed: back.speed, fit: back.fit, duration: Math.round(back.duration) },
-    { title: song.title, by: 'Me', group: 'My songs', speed: 1.1, fit: true, duration: 900 });
+  assert.deepEqual({ title: back.title, by: back.by, group: back.group, adjust: back.adjust, speed: back.speed, fit: back.fit, duration: Math.round(back.duration) },
+    { title: song.title, by: 'Me', group: 'My songs', adjust: false, speed: 1.1, fit: true, duration: 900 });
   const fresh = storage();
   assert.equal(restoreLists(backup, fresh), 1);
   for (const key of ['playlists', 'recent-songs', 'organ-setup', 'pipe-notes', 'tuning-report']) assert.deepEqual(fresh.get(key), old.get(key));

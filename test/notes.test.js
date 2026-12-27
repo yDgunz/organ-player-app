@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseMidi } from '../midi.js';
-import { toNotes, toMessages, fitToOrgan, PIPES } from '../notes.js';
+import { toNotes, toMessages, fitToOrgan, adjustToOrgan, outOfRange, PIPES } from '../notes.js';
 
 const songs = new URL('../songs/', import.meta.url);
 const index = JSON.parse(fs.readFileSync(new URL('index.json', songs)));
@@ -72,4 +72,27 @@ test('songs go round a silent pipe', () => {
       assert.ok(note >= 36 && note < 36 + PIPES && !silent.includes(note), `${s.title}: ${note}`);
     }
   }
+});
+
+test('notes the organ has no pipe for are counted, but not drums', () => {
+  const song = { duration: 9000, messages: toMessages([n(0, 35, 0, 100), n(0, 36, 0, 100), n(1, 84, 0, 100), n(1, 85, 0, 100), n(1, 90, 200, 300), n(9, 20, 0, 100)]) };
+  assert.deepEqual(outOfRange(song, 36), { total: 5, tooLow: 1, tooHigh: 2 });
+  assert.deepEqual(outOfRange(song, 41), { total: 5, tooLow: 2, tooHigh: 1 });
+});
+
+test('adjusting moves only notes, and keeps channels, stops and drums', () => {
+  const other = [
+    { time: 0, data: [0xc2, 19] }, { time: 500, data: [0xb2, 7, 90] }, { time: 500, data: [0xf0, 1, 2, 0xf7] },
+    { time: 500, data: [0x99, 20, 80] }, { time: 600, data: [0x89, 20, 0] },
+  ];
+  const notes = [n(2, 36, 0, 500), n(2, 60, 500, 900), n(5, 84, 500, 900), n(5, 24, 500, 900), n(5, 36, 600, 800)];
+  const song = { duration: 1000, messages: [...other, ...toMessages(notes)].sort((a, b) => a.time - b.time) };
+  const result = adjustToOrgan(song, { low: 36 });
+  checkKeys(result.messages.filter((m) => [0x80, 0x90].includes(m.data[0] & 0xf0)), 'adjusted');
+  assert.deepEqual(outOfRange(result, 36), { total: result.messages.filter((m) => (m.data[0] & 0xf0) === 0x90).length - 1, tooLow: 0, tooHigh: 0 });
+  for (const m of other) assert.ok(result.messages.includes(m));
+  assert.deepEqual(toNotes(result.messages, 1000).filter((x) => x.part === 2), notes.slice(0, 2));
+  // The stop change comes after the old key is let go and before the new one.
+  const at = result.messages.filter((m) => m.time === 500 && (m.data[0] & 15) === 2).map((m) => m.data[0] & 0xf0);
+  assert.deepEqual(at, [0x80, 0xb0, 0x90]);
 });

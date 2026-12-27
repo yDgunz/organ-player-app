@@ -108,7 +108,7 @@
         </li>
       </ol>
       <label class="tick"><input id="fitMine" type="checkbox"> Also fit the songs I add myself to this organ</label>
-      <p class="quiet">Leave this off if your own songs already play correctly. Turn it on if they have missing notes.</p>
+      <p class="quiet">Leave this off if your own songs already play correctly. Turn it on if most of them have missing notes. For just one song, press <b>Change</b> beside it instead.</p>
     </details>
     <form method="dialog"><button class="button">Close</button></form>
   </dialog>
@@ -249,11 +249,26 @@
       <label for="songBy">Who wrote it, if you like</label>
       <div class="choice"><input id="songBy" type="text" maxlength="100" autocomplete="off"><button class="button primary">Save</button></div>
     </form>
+    <div id="adjustPart">
+      <label class="tick"><input id="adjustSong" type="checkbox" autocomplete="off"> Adjust the notes to fit the organ</label>
+      <p id="adjustWords" class="quiet"></p>
+    </div>
     <div class="actions">
       <button id="copySong" class="button" type="button">Save a copy to Downloads</button>
       <button id="removeSong" class="button" type="button">Remove this song</button>
     </div>
     <form method="dialog"><button class="button">Close</button></form>
+  </dialog>
+
+  <dialog id="fitDialog" aria-labelledby="fitTitle">
+    <h2 id="fitTitle"></h2>
+    <p id="fitRange"></p>
+    <div id="fitSongs"></div>
+    <p>The app can move those notes to pipes the organ has, usually an octave up or down. Sometimes it moves the whole song to a nearby key. Your files aren’t changed, and you can switch it off later with <b>Change</b> beside the song.</p>
+    <form id="fitForm" method="dialog">
+      <button id="fitGo" class="button primary" type="button"></button>
+      <button id="fitLeave" class="button" type="button"></button>
+    </form>
   </dialog>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -299,7 +314,8 @@
       <summary>Some notes are missing from the music</summary>
       <p>First find out whether it’s the pipe or the song. Open the keyboard and press <b>Play every pipe in turn</b>. You should hear 49 notes going up, one after another. If one is silent, press that key and then <b>Silent</b> underneath. The songs that came with the app will use the pipe an octave away until it’s fixed.</p>
       <button class="button" type="button" data-do="keyboard">Open the keyboard</button>
-      <p>If every pipe sounds but notes are missing from songs, check the organ settings.</p>
+      <p>If every pipe sounds but one of your own songs has gaps, it may have notes the organ has no pipe for. Press the song, then <b>Change</b> beside it. If you see <b>Adjust the notes to fit the organ</b>, turn that on.</p>
+      <p>If notes are missing from every song, check the organ settings.</p>
       <button class="button" type="button" data-do="match">Set up this organ</button>
     </details>
 

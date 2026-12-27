@@ -6,7 +6,7 @@ import { Organ } from './organ.js';
 import { Pipes } from './pipes.js';
 import { Keyboard, NAMES, noteName } from './keyboard.js';
 import { Tuner } from './tuner.js';
-import { fitToOrgan, PIPES } from './notes.js';
+import { fitToOrgan, adjustToOrgan, outOfRange, PIPES } from './notes.js';
 import {
   allSongs, saveSong, removeSong, titleFrom,
   starterSongs, setStarterSpeed, hideStarter, showAllStarters, songData,
@@ -44,7 +44,11 @@ const setup = {
 // Pipes that need attention, counted from 0 at the lowest: { 24: 'silent', 30: 'tune' }
 const pipeNotes = JSON.parse(localStorage.getItem('pipe-notes') || '{}');
 const silentPipes = () => Object.keys(pipeNotes).filter((i) => pipeNotes[i] === 'silent').map((i) => setup.low + Number(i));
-const fit = (song) => fitToOrgan(song, { ...setup, silent: silentPipes() });
+const isFitted = (song) => !!(song.starter || song.fit || setup.fitMine);
+function arrange(song, parsed) {
+  const organ = { ...setup, silent: silentPipes() };
+  return isFitted(song) ? fitToOrgan(parsed, organ) : song.adjust ? adjustToOrgan(parsed, organ) : parsed;
+}
 let nextTimer = null;
 let dragging = false;
 let wakeLock = null;
@@ -107,7 +111,7 @@ async function select(song) {
   try {
     const parsed = parseMidi(await songData(song));
     if (pick !== latestPick) return false;
-    player.load(song.starter || song.fit || setup.fitMine ? fit(parsed) : parsed);
+    player.load(arrange(song, parsed));
   } catch (e) {
     console.error(e);
     toast(`“${song.title}” couldn’t be opened.`);
@@ -125,6 +129,7 @@ async function playSong(song, from = view) {
   if (await select(song)) play();
   render();
   showCurrent();
+  if (song === current) offerToAdjust(song);
 }
 
 function showCurrent() {
@@ -153,6 +158,78 @@ const playOrPause = () => {
   else return play();
   render();
 };
+
+// ---- Songs with notes the organ has no pipe for ----
+
+// null when there are none, or the song is rearranged to fit in any case.
+function misfits(song) {
+  if (isFitted(song)) return null;
+  const count = outOfRange(parseMidi(song.data), setup.low);
+  return count.tooLow + count.tooHigh ? count : null;
+}
+
+function misfitWords({ total, tooLow, tooHigh }) {
+  const n = tooLow + tooHigh;
+  const which = tooLow && tooHigh ? 'too low or too high' : tooLow ? 'too low' : 'too high';
+  return `${n} of its ${total} notes ${n === 1 ? 'is' : 'are'} ${which}`;
+}
+
+// song.adjust: true to adjust it, false to leave it, undefined until he's chosen.
+async function setAdjust(song, on) {
+  song.adjust = on;
+  await saveSong(song);
+  if (song !== current) return;
+  // Carry on from the same place with the new notes.
+  const wasPlaying = player.playing || !!nextTimer;
+  const { position } = player;
+  if (!await select(song)) return;
+  player.seek(position);
+  if (wasPlaying) play();
+  else render();
+}
+
+const offered = new Set(); // asked about since the app was opened
+function offerToAdjust(song) {
+  if (song.adjust !== undefined || offered.has(song.name) || document.querySelector('dialog[open]')) return;
+  const count = misfits(song);
+  if (!count) return;
+  offered.add(song.name);
+  toast(`“${song.title}” doesn’t quite fit the organ: ${misfitWords(count)}.`, 20000, async () => {
+    await setAdjust(song, true);
+    toast('Adjusted to fit. To undo it, press Change beside the song.');
+  }, 'Adjust');
+}
+
+// Asks about songs that have just been added.
+function askToAdjust(found) {
+  $('fitTitle').textContent = found.length === 1 ? 'This song doesn’t quite fit the organ' : `${found.length} songs don’t quite fit the organ`;
+  $('fitRange').textContent = `The organ has 49 pipes, from ${noteName(setup.low)} to ${noteName(setup.low + PIPES - 1)}. Notes outside that make no sound.`;
+  const boxes = found.map(([song, count]) => {
+    const label = make('label', 'tick', '');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = true;
+    const words = make('span', '', '');
+    words.append(make('b', '', song.title), make('span', 'quiet', misfitWords(count)));
+    if (found.length > 1) label.append(box);
+    label.append(words);
+    $('fitGo').disabled = false;
+    box.onchange = () => { $('fitGo').disabled = !boxes.some(([, b]) => b.checked); };
+    return [song, box, label];
+  });
+  $('fitSongs').replaceChildren(...boxes.map(([, , label]) => label));
+  $('fitGo').textContent = found.length === 1 ? 'Adjust it to fit' : 'Adjust the ticked songs';
+  $('fitLeave').textContent = found.length === 1 ? 'Leave it as it is' : 'Leave them as they are';
+  const choose = async (adjust) => {
+    $('fitDialog').close();
+    for (const [song, box] of boxes) await setAdjust(song, adjust && box.checked);
+    const n = boxes.filter(([song]) => song.adjust).length;
+    if (n) toast(n === 1 && found.length === 1 ? 'Adjusted to fit the organ.' : `Adjusted ${n} ${n === 1 ? 'song' : 'songs'} to fit the organ.`);
+  };
+  $('fitGo').onclick = () => choose(true);
+  $('fitLeave').onclick = () => choose(false);
+  $('fitDialog').showModal();
+}
 
 // The next song in the list the current one was picked from. Playing nonstop,
 // the list starts over when it runs out.
@@ -446,6 +523,7 @@ function stopSweep() {
 async function addFiles(files) {
   let added = 0;
   let last = null;
+  const found = []; // songs with notes the organ can't play
   const refused = [];
   if (files.length === 1 && /\.json$/i.test(files[0].name)) {
     await restoreBackup(files[0]);
@@ -456,12 +534,14 @@ async function addFiles(files) {
       const data = await file.arrayBuffer();
       const { duration } = parseMidi(data);
       const old = songs.find((s) => !s.starter && s.name === file.name);
-      const song = { name: file.name, title: old?.title || titleFrom(file.name), by: old?.by || '', group: MINE, data, duration, speed: old?.speed || 1 };
+      const song = { name: file.name, title: old?.title || titleFrom(file.name), by: old?.by || '', group: MINE, data, duration, speed: old?.speed || 1, adjust: old?.adjust };
       await saveSong(song);
       if (old) Object.assign(old, song);
       else songs.push(song);
       last = old || song;
       added++;
+      const count = !last.adjust && misfits(last);
+      if (count) found.push([last, count]);
     } catch (e) {
       if (!(e instanceof NotMidiError)) console.error(e);
       refused.push(file.name);
@@ -478,6 +558,7 @@ async function addFiles(files) {
     parts.push(`${refused.length === 1 ? `“${refused[0]}” isn’t` : `${refused.length} files aren’t`} in MIDI format. If they came from Anvil Studio, save them there as MIDI (.mid) files first.`);
   }
   if (parts.length) toast(parts.join(' '), refused.length ? 12000 : 5000);
+  if (found.length) askToAdjust(found);
   return last;
 }
 
@@ -517,6 +598,11 @@ function openDetails(song, heading = 'Change this song') {
     toast('Saved a copy in the Downloads folder.');
   };
   $('removeSong').onclick = () => { $('detailsDialog').close(); remove(song); };
+  const count = misfits(song);
+  $('adjustPart').hidden = !count;
+  if (count) $('adjustWords').textContent = `${misfitWords(count)} for the organ’s 49 pipes. Adjusting moves them to pipes it has. Your file isn’t changed.`.replace(/^1 of its/, 'One of its');
+  $('adjustSong').checked = !!song.adjust;
+  $('adjustSong').onchange = (e) => setAdjust(song, e.target.checked);
   $('detailsDialog').showModal();
   $('songTitle').select();
 }

@@ -59,12 +59,50 @@ export function toMessages(notes) {
 
 export const PIPES = 49;
 
+const DRUMS = 9; // the MIDI channel whose notes are drums, not pitches
+const pitched = (song) => toNotes(song.messages, song.duration).filter((n) => n.part !== DRUMS);
+
+// How many of a song's notes the organ has no pipe for.
+export function outOfRange(song, low) {
+  const notes = pitched(song);
+  return {
+    total: notes.length,
+    tooLow: notes.filter((n) => n.note < low).length,
+    tooHigh: notes.filter((n) => n.note >= low + PIPES).length,
+  };
+}
+
 // Rearranges a song for an organ with one keyboard of 49 pipes, the lowest being
 // `low`, that listens on `channel`. Notes it has no pipe for move by an octave,
 // and so do notes whose pipe is among the `silent` ones.
-export function fitToOrgan(song, { channel, low, silent = [] }) {
+export function fitToOrgan(song, { channel, low, silent }) {
+  const fitted = fitNotes(pitched(song), low, silent);
+  return {
+    messages: toMessages(tidy(fitted).map((n) => ({ ...n, part: channel }))),
+    duration: song.duration,
+  };
+}
+
+// The same for the owner's own songs, but everything apart from the notes stays
+// as it is in the file: the channels, the stops and any drums.
+export function adjustToOrgan(song, { low, silent }) {
+  const fitted = fitNotes(pitched(song), low, silent);
+  const parts = [...new Set(fitted.map((n) => n.part))];
+  const isPitched = ({ data: [status] }) =>
+    [0x80, 0x90].includes(status & 0xf0) && (status & 0x0f) !== DRUMS;
+  // At the same moment: let go of keys, then change stops, then press keys.
+  const order = (m) => (!isPitched(m) ? 1 : (m.data[0] & 0xf0) === 0x80 ? 0 : 2);
+  return {
+    ...song,
+    messages: [
+      ...song.messages.filter((m) => !isPitched(m)),
+      ...parts.flatMap((part) => toMessages(tidy(fitted.filter((n) => n.part === part)))),
+    ].sort((a, b) => a.time - b.time || order(a) - order(b)),
+  };
+}
+
+function fitNotes(notes, low, silent = []) {
   const high = low + PIPES - 1;
-  const notes = toNotes(song.messages, song.duration).filter((n) => n.part !== 9); // drums
   const missing = (shift) => notes.reduce((sum, n) =>
     sum + (n.note + shift < low || n.note + shift > high ? n.end - n.start : 0), 0);
 
@@ -83,7 +121,7 @@ export function fitToOrgan(song, { channel, low, silent = [] }) {
   }
   const nearTooHigh = (n) => (tooHigh.get(n.part) || []).some((t) => Math.abs(t - n.start) < 1200);
 
-  const fitted = notes.map((n) => {
+  return notes.map((n) => {
     let note = n.note + shift;
     if (note - 12 >= low + 24 && nearTooHigh(n)) note -= 12;
     while (note > high) note -= 12;
@@ -95,8 +133,4 @@ export function fitToOrgan(song, { channel, low, silent = [] }) {
     }
     return { ...n, note };
   });
-  return {
-    messages: toMessages(tidy(fitted).map((n) => ({ ...n, part: channel }))),
-    duration: song.duration,
-  };
 }

@@ -42,6 +42,10 @@ changes, controllers and SysEx are sent exactly as they
 are in the file, unless **Also fit the songs I add myself** is ticked in the
 organ setup.
 
+When a song has notes outside the organ's 49 pipes, the app says so and offers
+to adjust it. That moves notes only, and leaves channels, stops and the file
+itself alone. It can be switched on or off for each song under **Change**.
+
 ## Using it
 
 - **Space** plays or pauses, **Esc** stops.
